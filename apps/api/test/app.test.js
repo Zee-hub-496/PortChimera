@@ -52,7 +52,14 @@ describe('API foundation', () => {
   it('GET /api/health returns ok in the standard envelope', async () => {
     const res = await fetch(`${base}/api/health`);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { data: { status: 'ok', service: 'portchimera-api' } });
+    const { data } = await res.json();
+    assert.equal(data.status, 'ok');
+    assert.equal(data.service, 'portchimera-api');
+    assert.equal(data.node, process.version);
+    assert.ok(data.commit === null || /^[0-9a-f]{1,7}$/i.test(data.commit));
+    assert.deepEqual(Object.keys(data.routes).sort(), ['assistant', 'intelligence']);
+    // Never anything that looks like a secret.
+    assert.doesNotMatch(JSON.stringify(data), /key|token|secret|password/i);
   });
 
   it('sets security headers and hides the framework', async () => {

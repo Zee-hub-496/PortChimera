@@ -54,8 +54,19 @@ export function createApp(env, { logger = console, auth = null, rateLimitMax = 1
     }),
   );
 
+  // Health check, also used to see what is deployed: the Node version (2.0 needs 22.18 or newer),
+  // the git commit when the host provides it (Render sets RENDER_GIT_COMMIT), and which 2.0 route
+  // groups are mounted. Nothing secret: the repository is public and these are not credentials.
   app.get('/api/health', (_req, res) => {
-    res.json({ data: { status: 'ok', service: 'portchimera-api' } });
+    res.json({
+      data: {
+        status: 'ok',
+        service: 'portchimera-api',
+        node: process.version,
+        commit: (process.env.RENDER_GIT_COMMIT ?? '').slice(0, 7) || null,
+        routes: { intelligence: Boolean(auth), assistant: Boolean(auth) },
+      },
+    });
   });
 
   // Everything below this point requires a valid sign-in. Add each new module's router here,
