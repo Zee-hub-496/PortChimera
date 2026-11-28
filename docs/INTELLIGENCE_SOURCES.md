@@ -45,6 +45,7 @@ If GDELT gives nothing usable, the job fails and the old snapshot stays. The pag
 - API v2. Brent spot is series `RBRTE` under route `petroleum/pri/spt`; request `https://api.eia.gov/v2/petroleum/pri/spt/data/` with `frequency=daily`, `data[]=value`, `facets[series][]=RBRTE`, sorted by period descending, plus `api_key`. A v1 id such as `PET.RBRTE.D` is reported to resolve at `/v2/seriesid/PET.RBRTE.D`. Sources: [EIA API documentation](https://www.eia.gov/opendata/documentation.php), [a worked example](https://www.oilpriceapi.com/blog/eia-api-python), [EIA Brent table](https://eia.gov/dnav/pet/hist/rbrteD.htm).
 - Rows are reported with `period` (date), `series`, `value` (a string) and `units`. The parser accepts strings and numbers and drops anything else.
 - Needs a free key from https://www.eia.gov/opendata/, stored only as `EIA_API_KEY` on Render.
+- **2026-11-28:** the first run with a real key showed Energy Watch as "not available" (HTTP status not logged at the time). The request now uses the documented `data[0]=value` form, and `npm run probe:eia` prints what EIA answers without showing the key. Result of the probe: see `docs/V2_PLAN.md` session log.
 - Not yet verified live: the exact response envelope and the daily-data delay. The first live call must be made with the real key from Render or the owner's machine, and this file updated with what came back.
 
 ## What this means for the product

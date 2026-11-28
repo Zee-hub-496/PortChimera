@@ -11,7 +11,8 @@ export function buildEiaUrl(series: string, length = 120): string {
   const n = Math.min(500, Math.max(2, Math.floor(length)));
   const params = new URLSearchParams();
   params.set('frequency', 'daily');
-  params.append('data[]', 'value');
+  // EIA's documented form is data[0]=value (an indexed list), not data[]=value.
+  params.append('data[0]', 'value');
   params.append('facets[series][]', series);
   params.append('sort[0][column]', 'period');
   params.append('sort[0][direction]', 'desc');

@@ -129,3 +129,13 @@ test('old market data is flagged dataStale even when the fetch just worked', asy
   assert.equal(r.stale, false);
   assert.equal(r.dataStale, true);
 });
+
+test('a failed refresh logs the error kind and HTTP status, and never the key', async () => {
+  const { service, logger } = setup(() => reply(400, 'bad request', true));
+  await assert.rejects(service.getEnergy());
+  assert.deepEqual(logger.logged[0], [
+    'energy_refresh_failed',
+    { code: 'HTTP_ERROR', status: 400 },
+  ]);
+  assert.doesNotMatch(JSON.stringify(logger.logged), new RegExp(SECRET));
+});

@@ -114,7 +114,10 @@ export function createEnergyService(deps: EnergyServiceDeps): EnergyService {
       } catch (err) {
         const code = err instanceof ProviderError ? err.code : 'UNAVAILABLE';
         failure = { at: now(), code };
-        logger.warn('energy_refresh_failed', { code });
+        logger.warn('energy_refresh_failed', {
+          code,
+          status: err instanceof ProviderError ? err.status : null,
+        });
         return fallback(code, err);
       }
     },

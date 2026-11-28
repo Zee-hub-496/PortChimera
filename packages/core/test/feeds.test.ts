@@ -156,6 +156,8 @@ test('buildEiaUrl has no api key and limits the length', () => {
   assert.equal(u.searchParams.get('length'), '500');
   assert.equal(u.searchParams.get('facets[series][]'), 'RBRTE');
   assert.equal(u.searchParams.get('frequency'), 'daily');
+  assert.equal(u.searchParams.get('data[0]'), 'value');
+  assert.equal(u.searchParams.has('data[]'), false);
   assert.equal(u.searchParams.has('api_key'), false);
 });
 

@@ -25,7 +25,8 @@
     "typecheck": "node scripts/typecheck.mjs",
     "probe:gdelt": "node scripts/probe-gdelt.mjs",
     "snapshot:news": "node scripts/snapshot-news.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "probe:eia": "node scripts/probe-eia.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
