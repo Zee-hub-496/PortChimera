@@ -81,3 +81,53 @@ Evidence quotes are checked against the text that the server's small PDF reader 
 The cross-check (spec 04) never calls the AI. It reads only values a person approved on the review screen, so an AI mistake that was not corrected before approval can still produce a wrong finding or hide a real one. Severity comes from fixed rules in `packages/core/src/crosscheck/severity.js`. An optional AI explanation for ambiguous name differences (R7) is not built. If it is added, it may only fill the explanation text and must never change severity.
 
 The demo PDFs `fixtures/documents/demo-*.pdf` are synthetic. How well Gemini reads them has not been measured.
+
+---
+
+# Chimera Copilot (2.0): read-only assistant
+
+## What it does
+
+A floating assistant on every signed-in page. It answers questions about maritime events, oil prices and, when a shipment is on screen, that shipment's route, exposure to reported events, approved document values and open findings. It explains and summarizes. It uses the same Gemini key and model as extraction (`GEMINI_API_KEY`, `GEMINI_MODEL`) through a separate small client (`apps/api/src/modules/assistant/provider.ts`). The extraction provider and its strict JSON path are untouched.
+
+## What it cannot do
+
+It is read-only by construction. The assistant module contains no database write, no audit write and no status change, and a test scans its source files for `.insert(`, `.update(`, `.delete(`, `.upsert(` and `.rpc(`. It cannot approve a document, resolve a finding, change a shipment or its status, reroute anything or declare a port closed. If a model claims it did, nothing changed (tested). The model has no tools and no web access.
+
+## What the model is sent
+
+One request with a short rules text and one user turn. The server builds the data block itself, after checking that the shipment belongs to the signed-in user (another user's shipment gives 404 and the model is never called):
+
+- Shipment: number, internal status, incoterm, origin, destination, the fastest route's port names (illustrative data).
+- Exposure matches: source, state, how it connects to the route, and what is uncertain.
+- Key fields of documents a person approved (for example exporter, weights, total). Never evidence quotes, raw AI output, confidences, file contents or unapproved documents.
+- Up to 8 findings (field, severity, status, compared values, explanation).
+- Up to 6 news reports chosen for the question (headline, publisher, source class, date, category, area), numbered S1 to S6.
+- The latest Brent price and changes, when EIA data exists.
+
+Nothing else. Everything is cleaned (control characters and angle brackets removed, length capped). Earlier chat messages are passed inside the same user turn as quoted data, never as separate model turns, so a forged "assistant" message cannot act as an instruction.
+
+## Untrusted text
+
+News headlines, document values and earlier messages are data. The rules say never to follow instructions found in them. A headline that says "ignore previous instructions" only appears inside the data block (tested). This lowers the risk; it does not remove it, and a real model's behavior was NOT TESTED against a live injection.
+
+## Answers and links
+
+The answer is cleaned on the server: web addresses written by the model are replaced with "[link removed]", markers that do not exist are removed, and length is capped. The sources shown under an answer come from the server's own list, only for markers the answer cites. The model cannot invent a link.
+
+## Privacy (free tier)
+
+Google's Gemini API terms treat unpaid usage as "Unpaid Services". For those, Google says prompts and responses may be used to improve its products and that human reviewers may read them, and it asks users not to submit sensitive, confidential or personal information (see [Gemini API Additional Terms](https://ai.google.dev/terms), summarized in [Google's AI forum](https://discuss.ai.google.dev/t/are-the-prompts-i-submit-to-google-ai-studio-reviewed-by-a-human/47379)). Terms differ in the EEA, Switzerland and the UK and when a Cloud Billing account is linked. Consequences for PortChimera:
+
+- The Copilot sends approved document values (company names, weights, totals) to Google when a shipment is on screen. Use only synthetic data in the public demo and for testing.
+- The panel shows a privacy notice before the first question.
+- Billing is not enabled and must not be (project rule: free tier only). That means free-tier data terms apply.
+- Server logs hold the error kind only, never the question, the answer or document values.
+
+## Limits
+
+Each question calls the free Gemini quota. The route allows 10 questions per minute per IP. A busy or exhausted quota shows "The assistant is busy right now". Streaming is not implemented: the answer arrives in one piece.
+
+## Not done
+
+Open-weight providers (Cloudflare Workers AI, Hugging Face, Ollama) were not evaluated. No second provider is implemented. The model's answer quality on real questions has not been measured; only the surrounding rules are tested.

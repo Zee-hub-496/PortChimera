@@ -14,6 +14,8 @@ export const PROTECTED_PREFIXES = Object.freeze({
   discrepancies: '/api/discrepancies',
   // Maritime intelligence (2.0): news, energy and shipment exposure. Reads external data.
   intelligence: '/api/intelligence',
+  // Chimera Copilot: read-only, context-aware assistant (2.0).
+  assistant: '/api/assistant',
 });
 
 /**

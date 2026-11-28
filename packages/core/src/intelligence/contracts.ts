@@ -123,3 +123,33 @@ export interface ExposureSimulationResponse {
   readonly saved: false;
   readonly notice: string;
 }
+
+export interface AssistantSource {
+  /** "S1", "S2": the marker the answer uses. */
+  readonly id: string;
+  readonly headline: string;
+  /** Taken by the server from its own news data, never written by the model. */
+  readonly url: string;
+  readonly source: string;
+  readonly sourceClass: 'OFFICIAL_SOURCE' | 'MEDIA_REPORT' | 'UNVERIFIED_REPORT';
+  readonly publishedAt: string | null;
+}
+
+/** Response of POST /api/assistant/chat. */
+export interface AssistantChatResponse {
+  readonly answer: string;
+  /** Only the sources the answer cites. */
+  readonly sources: readonly AssistantSource[];
+  readonly used: {
+    readonly shipment: boolean;
+    readonly reports: number;
+    readonly approvedDocuments: number;
+    readonly findings: number;
+    readonly oilPrice: boolean;
+    readonly newsIsSnapshot: boolean;
+    readonly newsIsStale: boolean;
+  };
+  readonly model: string;
+  readonly readOnly: true;
+  readonly notice: string;
+}

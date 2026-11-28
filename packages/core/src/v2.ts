@@ -57,6 +57,8 @@ export {
 export type { ParsedEvents } from './intelligence/gdelt.ts';
 export { EIA_SERIES, buildEiaUrl, parseEiaRows } from './energy/eia.ts';
 export type {
+  AssistantChatResponse,
+  AssistantSource,
   EnergyPayload,
   ExposureNewsInfo,
   ExposureResponse,

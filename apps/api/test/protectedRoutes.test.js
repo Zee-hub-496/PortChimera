@@ -13,6 +13,7 @@ const factories = () => ({
   shipmentCrossCheck: () => 'shipmentCrossCheckRouter',
   discrepancies: () => 'discrepanciesRouter',
   intelligence: () => 'intelligenceRouter',
+  assistant: () => 'assistantRouter',
 });
 
 describe('mountProtectedRoutes', () => {
@@ -36,6 +37,7 @@ describe('mountProtectedRoutes', () => {
       '/api/shipments/:shipmentId',
       '/api/discrepancies',
       '/api/intelligence',
+      '/api/assistant',
     ]) {
       assert.ok(
         calls.some((c) => c[0] === p),

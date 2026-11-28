@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -27,6 +36,9 @@ import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useCommandPalette } from '../components/CommandPalette.jsx';
 import { buildBreadcrumbs } from '../lib/breadcrumbs.js';
 import { supabase } from '../lib/supabase.js';
+
+// Chimera Copilot loads in its own file, after the page itself.
+const CopilotWidget = lazy(() => import('../components/CopilotWidget.tsx'));
 
 const SIDEBAR_KEY = 'portchimera-sidebar';
 
@@ -331,6 +343,9 @@ export default function AppLayout() {
             </ErrorBoundary>
           </main>
         </div>
+        <Suspense fallback={null}>
+          <CopilotWidget />
+        </Suspense>
       </div>
     </ShipmentNamesContext.Provider>
   );

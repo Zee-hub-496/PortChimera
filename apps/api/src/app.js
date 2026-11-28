@@ -13,7 +13,8 @@ import { scenariosRouter } from './modules/scenarios/routes.js';
 import { documentsRouter, shipmentDocumentsRouter } from './modules/documents/routes.js';
 import { discrepanciesRouter, shipmentCrossCheckRouter } from './modules/crosscheck/routes.js';
 // New 2.0 modules are TypeScript and need Node 22.18 or later (native type stripping).
-import { intelligenceRouter } from './modules/intelligence/routes.ts';
+import { createIntelligenceServices, intelligenceRouter } from './modules/intelligence/routes.ts';
+import { assistantRouter } from './modules/assistant/routes.ts';
 
 /**
  * Builds the Express app without starting a server. Keeping "build" separate from "listen"
@@ -61,6 +62,8 @@ export function createApp(env, { logger = console, auth = null, rateLimitMax = 1
   // behind `protect`, never above it.
   if (auth) {
     const protect = requireAuth({ ...auth, logger });
+    // One set of news, energy and exposure services, shared by the intelligence routes and the Copilot.
+    const intelligenceServices = createIntelligenceServices({ env, logger });
     mountProtectedRoutes(app, protect, {
       auth: authRouter,
       shipments: shipmentsRouter,
@@ -71,7 +74,8 @@ export function createApp(env, { logger = console, auth = null, rateLimitMax = 1
       documents: () => documentsRouter({ env, logger }),
       shipmentCrossCheck: () => shipmentCrossCheckRouter({ logger }),
       discrepancies: () => discrepanciesRouter({ logger }),
-      intelligence: () => intelligenceRouter({ env, logger }),
+      intelligence: () => intelligenceRouter({ env, logger, services: intelligenceServices }),
+      assistant: () => assistantRouter({ env, logger, services: intelligenceServices }),
     });
   }
 
