@@ -30,6 +30,18 @@ if (!key) {
 }
 console.log(`key found: ${key.length} characters (not shown)`);
 
+// EIA keys are normally 40 letters and digits. Say what looks wrong without printing the key.
+const odd = key.replace(/[A-Za-z0-9]/g, '');
+if (key.length !== 40) {
+  console.log(`WARNING: EIA keys are normally 40 characters, this one has ${key.length}.`);
+}
+if (odd.length > 0) {
+  console.log(
+    `WARNING: the key contains ${odd.length} character(s) that are not letters or digits (spaces, quotes, # or other text). Open apps/api/.env and make the line exactly EIA_API_KEY= followed by the key and nothing else.`,
+  );
+}
+if (/^["']|["']$/.test(key)) console.log('WARNING: the key starts or ends with a quote mark.');
+
 const redact = (text) => text.split(key).join('***');
 
 // Two spellings of the same request, to see which one EIA accepts.
@@ -57,7 +69,10 @@ for (const [label, base] of variants) {
       summary = Array.isArray(rows)
         ? `${rows.length} rows, first: ${redact(JSON.stringify(rows[0] ?? null))}`
         : `JSON with keys [${Object.keys(json).join(', ')}]`;
-      if (json?.error) summary += `, error: ${redact(String(json.error)).slice(0, 200)}`;
+      if (json?.error) {
+        const text = typeof json.error === 'string' ? json.error : JSON.stringify(json.error);
+        summary += `, error: ${redact(text).slice(0, 200)}`;
+      }
     } catch {
       summary += `, starts: ${redact(body.slice(0, 200)).replace(/\s+/g, ' ')}`;
     }
