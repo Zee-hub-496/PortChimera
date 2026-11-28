@@ -4,7 +4,28 @@ Customs document checking and crisis-aware sea routing, built with Kiro for **Ki
 
 **AI suggests. Deterministic rules verify. Humans approve. A\* adapts.**
 
-**Version 2.0 (branch `feat/portchimera-2.0`, not merged to `main` yet)** adds a _Maritime Intelligence_ section: shipping news from a public news search, Brent oil prices from the U.S. EIA, a rule-based check of whether reported events touch a shipment's route, and a read-only AI assistant (Chimera Copilot). The original app is saved unchanged as branch `backup/portchimera-pre-v2` and tag `pre-v2-2026-11-28` (see `docs/BASELINE_BEFORE_V2.md`). Plan and progress: `docs/V2_PLAN.md`.
+**Version 2.0 is merged into `main`** (pull request #51). It adds a _Maritime Intelligence_ section: shipping news from a public news search, Brent oil prices from the U.S. EIA, a rule-based check of whether reported events touch a shipment's route, and a read-only AI assistant (Chimera Copilot). The original app is saved unchanged as branch `backup/portchimera-pre-v2` and tag `pre-v2-2026-11-28` (see `docs/BASELINE_BEFORE_V2.md`). Plan: `docs/V2_PLAN.md`. Everything still to do, in order: `docs/TRACKER.md`.
+
+## Progress
+
+Computed from `docs/TRACKER.md` (`npm run progress`). Done counts 1, partly done counts half, work that is deliberately not planned is left out.
+
+<!-- progress:start -->
+
+```text
+Overall                             ███████░░░░░░░░░░░░░  37%  done 20, partly 6, open 36, not planned 12
+
+A. Critical path to submission      ███░░░░░░░░░░░░░░░░░  13%  done 2, partly 0, open 14
+B. Engineering foundation           ███████████████░░░░░  75%  done 4, partly 1, open 1, not planned 2
+C. Maritime Intelligence            █████████████░░░░░░░  65%  done 5, partly 3, open 2, not planned 2
+D. Chimera Copilot                  █████████░░░░░░░░░░░  44%  done 3, partly 1, open 4, not planned 1
+E. Frontend design and performance  ███░░░░░░░░░░░░░░░░░  14%  done 1, partly 0, open 6, not planned 3
+F. Testing and security             ███████░░░░░░░░░░░░░  36%  done 2, partly 1, open 4, not planned 2
+G. Documentation and release        ██████████░░░░░░░░░░  50%  done 3, partly 0, open 3
+H. Older open work                  ░░░░░░░░░░░░░░░░░░░░   0%  done 0, partly 0, open 2, not planned 2
+```
+
+<!-- progress:end -->
 
 ## The problem
 
@@ -39,23 +60,40 @@ Three kinds of technology that normally live apart are stitched into one workflo
 6. The shipment status follows from this: Submitted, AI processing, Requires review, AI pre-cleared. "AI pre-cleared" is an internal label, not a customs decision.
 7. Open the Route tab, compare routes, then close a port or lane ("What if?") and see the re-route with the estimated change in time, freight cost and risk.
 
-## What works
+## Main features (2.0)
 
-| Area                     | What it does                                                                                                                                                                                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Accounts and shipments   | Supabase sign-in. Each user sees only their own data (Row Level Security plus ownership checks in the API).                                                                                                                                                                                            |
-| Documents and AI reading | Upload PDF, JPEG or PNG (5 MB). Gemini extracts fields. Evidence quote per value. A person edits and approves.                                                                                                                                                                                         |
-| Cross-check              | Compares weights, values, parties, goods, dates and countries. Handles country aliases, `1.234` vs `1,234`, split product lines, and invoice freight and tax. A warning shows when approvals changed after the last run.                                                                               |
-| Routing and crisis       | A\* over 20 seeded ports and 30 two-way lanes (60 directed edges), with fastest, cheapest and lowest-risk objectives. Closing a port or lane re-plans the route. Scenarios are saved per user.                                                                                                         |
-| Crisis monitor           | A page that checks every saved crisis (a closed port or lane you set up) against all your shipments and shows which are affected, the new route, and the extra time, cost and risk. Says so plainly when no shipment is affected.                                                                      |
-| Alerts, Documents, Map   | Lists across all shipments with search, filters and pagination. A global map of ports and chokepoints.                                                                                                                                                                                                 |
-| Audit log                | Each state-changing action writes an entry that the user cannot edit or delete.                                                                                                                                                                                                                        |
-| World Monitor (2.0)      | Shipping-related news found through GDELT, sorted into eight categories, with source type ("media report, not confirmed" unless the link is on an official domain), search, filters, paging, and a note on how old the data is. UKMTO, MARAD and IMO are shown as links only.                          |
-| Energy Watch (2.0)       | Brent crude spot price, daily and weekly change and a price chart from the U.S. EIA. Needs a free `EIA_API_KEY`; without it the page says so and shows no numbers. Not a freight rate or an insurance cost.                                                                                            |
-| Shipment Exposure (2.0)  | Compares recent reports with a shipment's fastest route (hand-drawn sea lanes, passages and ports). States: no known exposure, regional match, route exposure, official closure on the route. A what-if button runs the crisis simulator for official closures and port disruptions and saves nothing. |
-| Chimera Copilot (2.0)    | A floating, read-only assistant (Gemini) that answers from a small summary of the user's own shipment, approved document values, findings, news and oil price. It cannot approve, change or clear anything. Links come from the server, not the model.                                                 |
+The four things added in version 2.0. All of them show where their data came from and how old it is, and none of them changes a shipment on its own.
 
-**Evidence for 2.0 (owner-run on Windows, 2026-11-28, local app, not the deployed one):** 977 of 977 Node tests passed, ESLint reported 0 errors, the web build succeeded, and the pages and the Copilot were opened and answered with real GDELT-based data and the real Gemini model (screenshots shared in the session). The final `npm run typecheck` result after the last fix was not reported. Playwright browser tests are written but have not been run. See `docs/E2E_CHECKLIST.md`.
+| Area              | What it does                                                                                                                                                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| World Monitor     | Shipping-related news found through GDELT, sorted into eight categories, with source type ("media report, not confirmed" unless the link is on an official domain), search, filters, paging, and a note on how old the data is. UKMTO, MARAD and IMO are shown as links only.                          |
+| Energy Watch      | Brent crude spot price, daily and weekly change and a price chart from the U.S. EIA. Needs a free `EIA_API_KEY`; without it the page says so and shows no numbers. Not a freight rate or an insurance cost.                                                                                            |
+| Shipment Exposure | Compares recent reports with a shipment's fastest route (hand-drawn sea lanes, passages and ports). States: no known exposure, regional match, route exposure, official closure on the route. A what-if button runs the crisis simulator for official closures and port disruptions and saves nothing. |
+| Chimera Copilot   | A floating, read-only assistant (Gemini) that answers from a small summary of the user's own shipment, approved document values, findings, news and oil price. It cannot approve, change or clear anything. Links come from the server, not the model.                                                 |
+
+Also new in 2.0: TypeScript for all new code (`npm run typecheck`, also in CI), a saved real news snapshot as a fallback (`npm run snapshot:news`, refreshed daily by a GitHub job), probe scripts for the news and price sources (`npm run probe:gdelt`, `npm run probe:eia`), and Playwright browser tests in `e2e/` (written, not run).
+
+## Other features (the original app)
+
+These already worked before 2.0 and are unchanged.
+
+| Area                     | What it does                                                                                                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accounts and shipments   | Supabase sign-in. Each user sees only their own data (Row Level Security plus ownership checks in the API).                                                                                                                       |
+| Documents and AI reading | Upload PDF, JPEG or PNG (5 MB). Gemini extracts fields. Evidence quote per value. A person edits and approves.                                                                                                                    |
+| Cross-check              | Compares weights, values, parties, goods, dates and countries. Handles country aliases, `1.234` vs `1,234`, split product lines, and invoice freight and tax. A warning shows when approvals changed after the last run.          |
+| Routing and crisis       | A\* over 20 seeded ports and 30 two-way lanes (60 directed edges), with fastest, cheapest and lowest-risk objectives. Closing a port or lane re-plans the route. Scenarios are saved per user.                                    |
+| Crisis monitor           | A page that checks every saved crisis (a closed port or lane you set up) against all your shipments and shows which are affected, the new route, and the extra time, cost and risk. Says so plainly when no shipment is affected. |
+| Alerts, Documents, Map   | Lists across all shipments with search, filters and pagination. A global map of ports and chokepoints.                                                                                                                            |
+| Audit log                | Each state-changing action writes an entry that the user cannot edit or delete.                                                                                                                                                   |
+
+## Planned and not built
+
+Still open (see `docs/TRACKER.md` for the full list and the order): an exposure card on the shipment page, a WTI comparison next to Brent, streaming Copilot answers, checks at every screen width and an accessibility score, splitting the large main web bundle, ESLint for TypeScript files, running the Playwright tests, and a delete button for documents.
+
+Deliberately not built: the customs and HS-code module, marine-weather matching (no reliable weather source is connected), automatic rerouting from news headlines (the user must always start a simulation), a paid AI fallback, and a switch to another web framework.
+
+**Evidence for 2.0 (owner-run on Windows, 2026-11-28, local app; the deployed app has not been checked yet):** 977 of 977 Node tests passed, ESLint reported 0 errors, the web build succeeded, and the pages and the Copilot were opened and answered with real GDELT-based data and the real Gemini model (screenshots shared in the session). The final `npm run typecheck` result after the last fix was not reported. Playwright browser tests are written but have not been run. See `docs/E2E_CHECKLIST.md`.
 
 **Evidence (dates and who ran it are in `docs/DAILY_PROGRESS.md` and `docs/AUDIT_2026-11-28.md`):** GitHub Actions runs the secret scan, lint, format check, all tests and the web build on every pull request, and is green on `main`. The author ran the app checklist locally with real Supabase and Gemini (tag `v0.1.0-rc1`, per-step results were not written down). On 2026-11-28 the deployed API passed a 5-check smoke test, and ten database security checks passed on the real project. The checklist run against the deployed app, and HTTP-level security tests, are not recorded yet.
 

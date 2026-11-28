@@ -6,6 +6,8 @@ Plan reference: `docs/PORTCHIMERA_EXECUTION_PLAYBOOK.md`.
 
 ## Current state (start here; update this block at the end of every session)
 
+**Update: 2.0 is merged into `main` (PR #51). The ordered list of what is left, with progress bars, is `docs/TRACKER.md`; "go to next" in a new session follows `.kiro/steering/11-next-command.md`.**
+
 **PortChimera 2.0: first long session finished on 2026-11-28. Read `docs/V2_PLAN.md`, section "START HERE", before anything else.** It has the phase table, the owner tasks in order, the agent tasks for the next session and the rules that cost time.
 
 - **Where the code is.** Branch `feat/portchimera-2.0` (pushed, not merged). `main` is at `b38f37c`, unchanged. The original app is saved as branch `backup/portchimera-pre-v2` and tag `pre-v2-2026-11-28` (`docs/BASELINE_BEFORE_V2.md`).

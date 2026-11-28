@@ -26,7 +26,8 @@
     "probe:gdelt": "node scripts/probe-gdelt.mjs",
     "snapshot:news": "node scripts/snapshot-news.mjs",
     "e2e": "playwright test",
-    "probe:eia": "node scripts/probe-eia.mjs"
+    "probe:eia": "node scripts/probe-eia.mjs",
+    "progress": "node scripts/progress.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
