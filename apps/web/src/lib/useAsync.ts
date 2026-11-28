@@ -19,7 +19,7 @@ export function useAsync<T>(load: (force: boolean) => Promise<T>): AsyncState<T>
   const latest = useRef(0);
 
   const run = useCallback(
-    (force: boolean) => {
+    (force = false) => {
       const id = ++latest.current;
       setLoading(true);
       setError('');
