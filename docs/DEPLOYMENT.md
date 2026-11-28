@@ -91,3 +91,21 @@ No database migration is needed for 2.0. Nothing is renamed: service names, URLs
 7. **After the merge** run the smoke test again (`node scripts/smoke-test.mjs <api-url> <web-url>`), then `docs/E2E_CHECKLIST.md` rows N1 to N20 on the deployed site.
 
 Rate limits added for 2.0: 30 requests a minute per client IP for `/api/intelligence`, 10 a minute for `/api/assistant`, on top of the general limit.
+
+## Is 2.0 live? (the new pages or the Copilot do not work on the deployed site)
+
+The code being on `main` does not mean it is running. Render and Vercel each have to build it. Do these checks in order and stop at the first one that fails. Nothing here needs a key.
+
+1. **Open the API health page:** https://portchimera.onrender.com/api/health (the first answer can take a minute). Read the JSON.
+   - It shows `"node":"v22.18.0"` (or newer), a `"commit"` and `"routes":{"intelligence":true,"assistant":true}`: the 2.0 API is running. Go to step 3.
+   - It shows only `"status":"ok","service":"portchimera-api"` and nothing else: Render is still running the OLD code. Go to step 2.
+   - It does not answer or shows an error page: the service crashed or is still starting. Open the Render service, then **Logs**, and copy the last 30 lines. The usual cause is `NODE_VERSION` below 22.18.
+2. **Make Render deploy the latest commit.** Open the Render service, then **Events** (or **Deploys**). Look at which commit is **Live**. It should be the newest one on `main`. If it is older: click **Manual Deploy**, then **Deploy latest commit**, wait until it says **Live**, and repeat step 1. Also open **Settings** and check **Auto-Deploy** is set to **On Commit**; if it is **Off**, every merge needs a manual deploy.
+3. **Check the news route exists:** open https://portchimera.onrender.com/api/intelligence/news in the browser. The right answer is `{"error":{"code":"UNAUTHENTICATED"...}}` or similar with HTTP 401, meaning the route exists and wants a sign-in. If it says `NOT_FOUND` / "Route not found", the old code is still running (go to step 2).
+4. **Check Vercel built the latest commit.** Open the Vercel project, then **Deployments**. The top **Production** deployment should be **Ready** and show the newest `main` commit. If it says **Error**, open it, open the build log, and copy the first red error. If it is **Ready** but old, click the three dots next to the newest deployment, then **Redeploy**. After it is ready, hard refresh the site with Ctrl+Shift+R.
+5. **Check the web app points at the right API.** In Vercel, **Settings**, **Environment Variables**: `VITE_API_URL` must be `https://portchimera.onrender.com` (no trailing path). After changing it, **Redeploy**.
+6. **See the real error in the browser.** Open the live site, sign in, open World Monitor, press F12, open the **Network** tab, reload, and click the request named `news`. Note the **Status** (401, 403, 404, 500, 503, or "blocked by CORS") and what **Response** says. A CORS error means `CORS_ORIGIN` on Render is not exactly `https://port-chimera.vercel.app`.
+
+What each answer usually means: **404** on `/api/intelligence/news` = old API code; **503 PROVIDER_UNAVAILABLE** = the API is new and the news source was slow (a saved snapshot should still be shown); **401 on every request after sign-in** = Supabase variables on Render; **CORS error** = `CORS_ORIGIN`; a page that is blank or missing the "Maritime Intelligence" menu = Vercel still serves an old build.
+
+The smoke test also checks this: `node scripts/smoke-test.mjs https://portchimera.onrender.com https://port-chimera.vercel.app` prints FAIL on the line "API runs the 2.0 code" while Render is on old code.
