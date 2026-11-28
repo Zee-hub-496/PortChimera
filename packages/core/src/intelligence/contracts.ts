@@ -20,6 +20,10 @@ export interface NewsMeta {
   readonly lastError: string | null;
   /** A manual refresh came too soon and the cached data was returned. */
   readonly refreshThrottled: boolean;
+  /** The list is a saved snapshot of real earlier results, not a live search. */
+  readonly fromSnapshot: boolean;
+  /** The server is fetching newer data in the background right now. */
+  readonly refreshing: boolean;
   readonly queriesOk: number;
   readonly queriesFailed: number;
   readonly dropped: { readonly malformed: number; readonly irrelevant: number };

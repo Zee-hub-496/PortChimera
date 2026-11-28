@@ -65,12 +65,19 @@ test('a second call inside the cache lifetime makes no request', async () => {
   assert.equal(r.ageSeconds, NEWS_TTL_MS / 1000 - 1);
 });
 
-test('after the cache lifetime it fetches again', async () => {
+test('after the cache lifetime it answers at once with the old list and refreshes in the background', async () => {
   const { service, f, clock } = setup(() => reply(200, GOOD));
   await service.getNews();
   clock.t += NEWS_TTL_MS + 1;
-  await service.getNews();
+  const r = await service.getNews();
+  assert.equal(r.stale, true);
+  assert.equal(r.refreshing, true);
+  assert.equal(r.fromSnapshot, false);
+  await service.settled();
   assert.equal(f.calls.length, 4);
+  const again = await service.getNews();
+  assert.equal(again.stale, false);
+  assert.equal(again.refreshing, false);
 });
 
 test('manual refresh is throttled to one real refresh per minute', async () => {
@@ -86,7 +93,7 @@ test('manual refresh is throttled to one real refresh per minute', async () => {
   assert.equal(f.calls.length, 4);
 });
 
-test('when the provider fails after a good fetch, old data is returned and marked stale', async () => {
+test('when the provider fails after a good fetch, old data stays visible, marked stale, with the error code', async () => {
   let fail = false;
   const { service, clock } = setup(() => (fail ? reply(500, 'boom', true) : reply(200, GOOD)), {
     retries: 0,
@@ -94,6 +101,9 @@ test('when the provider fails after a good fetch, old data is returned and marke
   await service.getNews();
   fail = true;
   clock.t += NEWS_TTL_MS + 1;
+  const first = await service.getNews();
+  assert.equal(first.stale, true);
+  await service.settled();
   const r = await service.getNews();
   assert.equal(r.stale, true);
   assert.equal(r.lastError, 'HTTP_ERROR');
@@ -110,9 +120,11 @@ test('a failed refresh is not retried on every request (cooldown)', async () => 
   fail = true;
   clock.t += NEWS_TTL_MS + 1;
   await service.getNews();
+  await service.settled();
   const callsAfterFailure = f.calls.length;
   clock.t += 5_000;
   const r = await service.getNews();
+  await service.settled();
   assert.equal(f.calls.length, callsAfterFailure);
   assert.equal(r.stale, true);
 });
@@ -298,4 +310,125 @@ test('a timeout is not retried, so a silent provider does not double the wait', 
   );
   await assert.rejects(service.getNews());
   assert.equal(f.calls.length, 1);
+});
+
+import { loadNewsSnapshot, serializeSnapshot } from '../../src/modules/intelligence/snapshot.ts';
+
+async function savedSnapshot() {
+  const { service } = setup(() => reply(200, GOOD), { queries: ['q'] });
+  const live = await service.getNews();
+  return { ...live, fetchedAt: '2026-11-20T08:00:00.000Z' };
+}
+
+test('with a saved snapshot and nothing cached, the first answer is instant and labelled as a snapshot', async () => {
+  const snapshot = await savedSnapshot();
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const { service, f } = setup(
+    async () => {
+      await gate;
+      return reply(200, GOOD);
+    },
+    { snapshot },
+  );
+  const r = await service.getNews();
+  assert.equal(r.fromSnapshot, true);
+  assert.equal(r.stale, true);
+  assert.equal(r.refreshing, true);
+  assert.equal(r.fetchedAt, '2026-11-20T08:00:00.000Z');
+  assert.equal(r.events.length, 2);
+  assert.equal(f.calls.length, 1); // the live search started but the answer did not wait for it
+  release();
+  await service.settled();
+  const live = await service.getNews();
+  assert.equal(live.fromSnapshot, false);
+  assert.equal(live.stale, false);
+  assert.equal(live.fetchedAt, '2026-11-28T09:00:00.000Z');
+});
+
+test('with a snapshot and the live search failing, the snapshot stays and the error code is shown', async () => {
+  const snapshot = await savedSnapshot();
+  const { service } = setup(() => reply(503, 'x', true), { snapshot, retries: 0 });
+  await service.getNews();
+  await service.settled();
+  const r = await service.getNews();
+  assert.equal(r.fromSnapshot, true);
+  assert.equal(r.lastError, 'HTTP_ERROR');
+});
+
+test('a manual refresh waits for live data, and falls back to the snapshot if it fails', async () => {
+  const snapshot = await savedSnapshot();
+  const ok = setup(() => reply(200, GOOD), { snapshot });
+  const fresh = await ok.service.getNews({ force: true });
+  assert.equal(fresh.fromSnapshot, false);
+  assert.equal(fresh.fetchedAt, '2026-11-28T09:00:00.000Z');
+
+  const bad = setup(() => reply(500, 'x', true), { snapshot, retries: 0 });
+  const r = await bad.service.getNews({ force: true });
+  assert.equal(r.fromSnapshot, true);
+  assert.equal(r.lastError, 'HTTP_ERROR');
+});
+
+test('snapshot file: round trip keeps the events, and bad files are refused', async () => {
+  const snapshot = await savedSnapshot();
+  const text = serializeSnapshot(snapshot);
+  const back = loadNewsSnapshot(text);
+  assert.ok(back);
+  assert.equal(back.fetchedAt, snapshot.fetchedAt);
+  assert.deepEqual(
+    back.events.map((e) => e.url),
+    snapshot.events.map((e) => e.url),
+  );
+
+  assert.equal(loadNewsSnapshot('not json'), null);
+  assert.equal(loadNewsSnapshot('{}'), null);
+  assert.equal(
+    loadNewsSnapshot(
+      JSON.stringify({ kind: 'portchimera-news-snapshot', version: 2, fetchedAt: 'x', events: [] }),
+    ),
+    null,
+  );
+  assert.equal(
+    loadNewsSnapshot(
+      JSON.stringify({
+        kind: 'portchimera-news-snapshot',
+        version: 1,
+        fetchedAt: 'not a date',
+        events: [],
+      }),
+    ),
+    null,
+  );
+  assert.equal(
+    loadNewsSnapshot(
+      JSON.stringify({
+        kind: 'portchimera-news-snapshot',
+        version: 1,
+        fetchedAt: '2026-11-20T08:00:00Z',
+        events: [],
+      }),
+    ),
+    null,
+  );
+  assert.equal(loadNewsSnapshot('x'.repeat(2_000_000)), null);
+});
+
+test('snapshot file: damaged events are dropped, and a hand-edited source class is not trusted', async () => {
+  const snapshot = await savedSnapshot();
+  const parsed = JSON.parse(serializeSnapshot(snapshot));
+  const good = parsed.events[0];
+  parsed.events = [
+    { ...good, sourceClass: 'OFFICIAL_SOURCE', headline: 'Edited <b>headline</b>' },
+    { ...good, category: 'NOT_A_CATEGORY' },
+    { ...good, url: 'javascript:alert(1)' },
+    { ...good, regionIds: 'persian-gulf' },
+    null,
+    'x',
+  ];
+  const back = loadNewsSnapshot(JSON.stringify(parsed));
+  assert.ok(back);
+  assert.equal(back.events.length, 1);
+  assert.equal(back.malformed, 5);
+  assert.equal(back.events[0]?.sourceClass, 'MEDIA_REPORT'); // news.example.com is not an official domain
+  assert.doesNotMatch(back.events[0]?.headline ?? '', /[<>]/);
 });

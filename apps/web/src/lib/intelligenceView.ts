@@ -145,26 +145,36 @@ export function newsFreshness(meta: {
   stale: boolean;
   refreshThrottled: boolean;
   queriesFailed: number;
+  fromSnapshot?: boolean;
+  refreshing?: boolean;
 }): FreshnessNote {
   const when = formatUtc(meta.fetchedAt) ?? 'an unknown time';
+  const updating = meta.refreshing ? ' The server is checking for newer reports now.' : '';
+  if (meta.fromSnapshot) {
+    return {
+      tone: 'warn',
+      title: 'Showing a saved snapshot',
+      text: `The live news search is slow or unavailable. These are real reports saved on ${when} (${formatAge(meta.ageSeconds)}) and may be outdated.${updating}`,
+    };
+  }
   if (meta.stale) {
     return {
       tone: 'warn',
       title: 'Showing older data',
-      text: `The news source could not be reached, so this list is from ${when} (${formatAge(meta.ageSeconds)}). Newer events may be missing.`,
+      text: `This list is from ${when} (${formatAge(meta.ageSeconds)}). Newer events may be missing.${updating}`,
     };
   }
   if (meta.queriesFailed > 0) {
     return {
       tone: 'warn',
       title: 'Partly updated',
-      text: `Some searches failed on the last update (${when}). Some events may be missing.`,
+      text: `Some searches failed on the last update (${when}). Some events may be missing.${updating}`,
     };
   }
   return {
     tone: 'neutral',
     title: 'Last updated',
-    text: `${when} (${formatAge(meta.ageSeconds)}). The list refreshes at most every 15 minutes. This is news discovery, not real-time monitoring.`,
+    text: `${when} (${formatAge(meta.ageSeconds)}). The list refreshes at most every 15 minutes. This is news discovery, not real-time monitoring.${updating}`,
   };
 }
 

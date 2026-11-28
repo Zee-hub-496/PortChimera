@@ -28,8 +28,11 @@ export const NEWS_TTL_MS = 15 * 60 * 1000;
 /** A manual refresh inside this window is answered from the cache, so a user cannot hammer GDELT. */
 export const NEWS_MIN_REFRESH_MS = 60 * 1000;
 const MAX_EVENTS = 300;
-/** GDELT asks clients for at most one request every 5 seconds; keep a small margin. */
-export const GDELT_MIN_GAP_MS = 5200;
+/**
+ * GDELT asks for at most one request every 5 seconds. Measured in practice (2026-11-28): answers
+ * take 12 to 15 seconds and requests only 5 seconds apart were often refused, so use a wider gap.
+ */
+export const GDELT_MIN_GAP_MS = 10_000;
 
 export interface NewsSnapshot {
   readonly events: readonly DisruptionEvent[];
@@ -47,6 +50,10 @@ export interface NewsResult extends NewsSnapshot {
   /** Set when a refresh failed and older data is shown. A short code, never a URL. */
   readonly lastError: string | null;
   readonly refreshThrottled: boolean;
+  /** The data is the saved snapshot shipped with the app, not a live search result. */
+  readonly fromSnapshot: boolean;
+  /** A refresh from the provider is running in the background right now. */
+  readonly refreshing: boolean;
 }
 
 export interface NewsServiceDeps {
@@ -60,10 +67,14 @@ export interface NewsServiceDeps {
   requestGapMs?: number;
   logger?: { warn(...a: unknown[]): void };
   queries?: readonly string[];
+  /** Saved real results used until (or instead of) a live search. Null or missing: none. */
+  snapshot?: NewsSnapshot | null | undefined;
 }
 
 export interface NewsService {
   getNews(opts?: { force?: boolean }): Promise<NewsResult>;
+  /** Resolves when no background refresh is running. Used by tests. */
+  settled(): Promise<void>;
 }
 
 const time = (e: DisruptionEvent): number =>
@@ -89,7 +100,7 @@ export function createNewsService(deps: NewsServiceDeps): NewsService {
   const http = {
     fetchImpl: spaced(deps.fetchImpl, now, sleep, deps.requestGapMs ?? GDELT_MIN_GAP_MS),
     // GDELT searches can be slow, so give each one time before giving up.
-    timeoutMs: deps.timeoutMs ?? 20_000,
+    timeoutMs: deps.timeoutMs ?? 40_000,
     retries: deps.retries ?? 1,
     backoffMs: 500,
     maxBytes: 2_000_000,
@@ -97,11 +108,15 @@ export function createNewsService(deps: NewsServiceDeps): NewsService {
   };
 
   let cache: { snapshot: NewsSnapshot; at: number } | null = null;
-  let inFlight: Promise<NewsSnapshot | { error: string }> | null = null;
+  const saved =
+    deps.snapshot === undefined || deps.snapshot === null
+      ? null
+      : { snapshot: deps.snapshot, at: Date.parse(deps.snapshot.fetchedAt) };
+  let inFlight: Promise<void> | null = null;
   /** After a failed refresh, wait before asking the providers again. */
   let failure: { at: number; code: string } | null = null;
 
-  async function refresh(): Promise<NewsSnapshot | { error: string }> {
+  async function fetchAll(): Promise<NewsSnapshot | { error: string }> {
     const retrievedAt = new Date(now()).toISOString();
     const all: DisruptionEvent[] = [];
     let ok = 0;
@@ -141,48 +156,86 @@ export function createNewsService(deps: NewsServiceDeps): NewsService {
     };
   }
 
+  /** Starts a refresh unless one is running. Never rejects; the outcome lands in cache/failure. */
+  function startRefresh(): Promise<void> {
+    inFlight ??= fetchAll()
+      .then((result) => {
+        if ('error' in result) {
+          failure = { at: now(), code: result.error };
+        } else {
+          failure = null;
+          cache = { snapshot: result, at: Date.parse(result.fetchedAt) };
+        }
+      })
+      .catch((err: unknown) => {
+        failure = { at: now(), code: 'UNAVAILABLE' };
+        logger.warn('news_refresh_crashed', { name: err instanceof Error ? err.name : 'Error' });
+      })
+      .finally(() => {
+        inFlight = null;
+      });
+    return inFlight;
+  }
+
   return {
+    settled: async () => {
+      while (inFlight !== null) await inFlight;
+    },
+
     async getNews({ force = false } = {}) {
       const t = now();
       const view = (
-        s: NewsSnapshot,
-        at: number,
-        extra: Partial<Pick<NewsResult, 'stale' | 'lastError' | 'refreshThrottled'>>,
+        entry: { snapshot: NewsSnapshot; at: number },
+        extra: { stale?: boolean; throttled?: boolean; fromSnapshot?: boolean },
       ): NewsResult => ({
-        ...s,
+        ...entry.snapshot,
         stale: extra.stale ?? false,
-        lastError: extra.lastError ?? null,
-        refreshThrottled: extra.refreshThrottled ?? false,
-        ageSeconds: Math.max(0, Math.round((t - at) / 1000)),
+        lastError: failure?.code ?? null,
+        refreshThrottled: extra.throttled ?? false,
+        fromSnapshot: extra.fromSnapshot ?? false,
+        refreshing: inFlight !== null,
+        ageSeconds: Math.max(0, Math.round((t - entry.at) / 1000)),
       });
+      const canAsk = failure === null || t - failure.at >= NEWS_MIN_REFRESH_MS;
 
       if (cache !== null) {
         const age = t - cache.at;
-        if (age < ttl && !force) return view(cache.snapshot, cache.at, {});
-        if (force && age < NEWS_MIN_REFRESH_MS)
-          return view(cache.snapshot, cache.at, { refreshThrottled: true });
+        if (age < ttl && !force) return view(cache, {});
+        if (force && age < NEWS_MIN_REFRESH_MS) return view(cache, { throttled: true });
       }
 
-      const fail = (code: string): NewsResult => {
-        if (cache !== null) return view(cache.snapshot, cache.at, { stale: true, lastError: code });
-        throw new ProviderError(
-          code === 'TIMEOUT' ? 'TIMEOUT' : 'NETWORK',
-          'No maritime news is available right now',
-        );
-      };
-      if (failure !== null && t - failure.at < NEWS_MIN_REFRESH_MS) return fail(failure.code);
+      // The best thing we can show right now: live cache first, then the saved snapshot.
+      const have = (): NewsResult | null =>
+        cache !== null
+          ? view(cache, { stale: now() - cache.at >= ttl })
+          : saved !== null
+            ? view(saved, { stale: true, fromSnapshot: true })
+            : null;
 
-      inFlight ??= refresh().finally(() => {
-        inFlight = null;
-      });
-      const result = await inFlight;
-      if ('error' in result) {
-        failure = { at: now(), code: result.error };
-        return fail(result.error);
+      if (force) {
+        // The user asked for fresh data, so wait for it.
+        if (canAsk) await startRefresh();
+        if (cache !== null && failure === null) return view(cache, {});
+        const fallback = have();
+        if (fallback !== null) return fallback;
+        throw new ProviderError('NETWORK', 'No maritime news is available right now');
       }
-      failure = null;
-      cache = { snapshot: result, at: Date.parse(result.fetchedAt) };
-      return view(result, cache.at, {});
+
+      // Normal request: answer at once from what we have and refresh in the background.
+      const instant = have();
+      if (instant !== null) {
+        if (canAsk) void startRefresh();
+        return { ...instant, refreshing: inFlight !== null };
+      }
+
+      // Nothing to show yet: wait for the first live result.
+      if (!canAsk) throw new ProviderError('NETWORK', 'No maritime news is available right now');
+      await startRefresh();
+      if (cache !== null) return view(cache, {});
+      throw new ProviderError(
+        failure?.code === 'TIMEOUT' ? 'TIMEOUT' : 'NETWORK',
+        'No maritime news is available right now',
+      );
     },
   };
 }

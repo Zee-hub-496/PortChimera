@@ -199,3 +199,24 @@ test('the fallback official links equal the API list and are https', () => {
   assert.deepEqual(OFFICIAL_LINKS, OFFICIAL_SOURCE_LINKS);
   assert.ok(OFFICIAL_LINKS.every((l) => l.url.startsWith('https://')));
 });
+
+test('newsFreshness: a saved snapshot is never presented as live data', () => {
+  const base = {
+    fetchedAt: '2026-11-20T08:00:00Z',
+    ageSeconds: 700000,
+    stale: true,
+    refreshThrottled: false,
+    queriesFailed: 0,
+  };
+  const snap = newsFreshness({ ...base, fromSnapshot: true });
+  assert.equal(snap.tone, 'warn');
+  assert.equal(snap.title, 'Showing a saved snapshot');
+  assert.match(snap.text, /saved on 20 Nov 2026, 08:00 UTC/);
+  assert.match(snap.text, /may be outdated/);
+  assert.doesNotMatch(`${snap.title} ${snap.text}`, /\blive news\b(?! search)/i);
+  assert.match(
+    newsFreshness({ ...base, fromSnapshot: true, refreshing: true }).text,
+    /checking for newer reports now/,
+  );
+  assert.match(newsFreshness({ ...base, refreshing: true }).text, /checking for newer reports now/);
+});

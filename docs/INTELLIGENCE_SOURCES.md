@@ -8,7 +8,13 @@ Checked on 2026-11-28 by web search only. The agent sandbox cannot call these se
 - Parameters to use: `query`, `mode=ArtList`, `format=json`, `sort=DateDesc`, `maxrecords`, `timespan`. One third-party page reports a cap of 75 records per request and another mentions 250; we use **at most 75** to be safe.
 - Article fields reported: `url`, `title`, `seendate`, `domain`, `language`, `sourcecountry`, `socialimage`. There is **no summary field**, so the event summary stays empty and the interface says "no summary provided by the source". Any AI summary must be labeled as AI-generated and is never shown as official.
 - The search window covers about the most recent three months.
-- Not yet verified live: rate limits (none documented that we found; keep the 15-minute cache and one request per topic), the exact `seendate` format (expected `YYYYMMDDTHHMMSSZ`, the parser also rejects anything else), and occasional non-JSON error bodies (the client must treat them as a failure).
+- **Measured on 2026-11-28 from the owner's Windows machine (Node 24):** answers took 12 to 15 seconds each, even when GDELT only refused the request with a plain-text "Please limit requests to one every 5 seconds" page. Requests spaced 5.3 seconds apart were still refused about half the time. Some connections hit Node's 10-second connect limit (`UND_ERR_CONNECT_TIMEOUT`). Plain `curl` connected in 0.3 to 1 second, so the delay is GDELT's response time, not the owner's network. One of three searches returned 75 articles (37 KB). Consequence: the API never makes a visitor wait for GDELT when it has a cache or a saved snapshot, uses 40 second timeouts and 10 second gaps, and refreshes in the background.
+- Not yet verified live from Render: whether GDELT behaves better from there.
+- Earlier note, rate limits (none documented that we found; keep the 15-minute cache and one request per topic), the exact `seendate` format (expected `YYYYMMDDTHHMMSSZ`, the parser also rejects anything else), and occasional non-JSON error bodies (the client must treat them as a failure).
+
+### Saved snapshot (fallback)
+
+`apps/api/data/news-snapshot.json` holds a real GDELT result saved by `npm run snapshot:news`. It is shown only when no live cache exists, always labelled "Showing a saved snapshot" with its date, and is replaced as soon as a live search succeeds. The file is validated like any input (bad items dropped, text cleaned, source class recomputed from the URL). It contains only headlines, links, dates and source names. Without the file the page simply has no fallback.
 
 ## UKMTO (official maritime security reports)
 

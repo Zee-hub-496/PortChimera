@@ -49,6 +49,8 @@ export function intelligenceHandlers({ news, energy, parseNewsQuery }: Intellige
           stale: result.stale,
           lastError: result.lastError,
           refreshThrottled: result.refreshThrottled,
+          fromSnapshot: result.fromSnapshot,
+          refreshing: result.refreshing,
           queriesOk: result.queriesOk,
           queriesFailed: result.queriesFailed,
           dropped: { malformed: result.malformed, irrelevant: result.irrelevant },

@@ -57,6 +57,14 @@ export default function WorldMonitor() {
   );
   const { data, error, loading, reload } = useAsync(load);
 
+  // While the server refreshes in the background, look again every 20 seconds.
+  const refreshing = data?.meta.refreshing === true;
+  useEffect(() => {
+    if (!refreshing) return undefined;
+    const timer = setTimeout(() => reload(false), 20_000);
+    return () => clearTimeout(timer);
+  }, [refreshing, data, reload]);
+
   const filtered = Boolean(q || region || category || sourceClass);
   const fresh = data ? newsFreshness(data.meta) : null;
 
