@@ -244,3 +244,44 @@ test('filterEvents: search, region, category, paging', async () => {
     totalPages: 1,
   });
 });
+
+test('requests to the provider are at least 5 seconds apart, even across retries', async () => {
+  const clock = { t: Date.parse('2026-11-28T09:00:00Z') };
+  const starts: number[] = [];
+  const f = fakeFetch((_u, n) => {
+    starts.push(clock.t);
+    return n === 2 ? reply(429, 'slow down', true) : reply(200, GOOD);
+  });
+  const service = createNewsService({
+    fetchImpl: f.fetchImpl,
+    now: () => clock.t,
+    sleep: async (ms) => {
+      clock.t += ms;
+    },
+    queries: ['a', 'b', 'c'],
+    retries: 1,
+    logger: recordingLogger(),
+  });
+  await service.getNews();
+  assert.equal(starts.length, 4); // a, b (429), b again, c
+  for (let i = 1; i < starts.length; i++)
+    assert.ok((starts[i] ?? 0) - (starts[i - 1] ?? 0) >= 5200, `gap ${i}`);
+});
+
+test('a plain-text rate-limit page with status 200 is treated as a rate limit and retried', async () => {
+  const body =
+    'Please limit requests to one every 5 seconds or contact kalev.leetaru5@gmail.com for larger queries.';
+  const { service, f } = setup((_u, n) => (n === 1 ? reply(200, body, true) : reply(200, GOOD)), {
+    queries: ['q'],
+    retries: 1,
+  });
+  const r = await service.getNews();
+  assert.equal(r.queriesOk, 1);
+  assert.equal(f.calls.length, 2);
+});
+
+test('the log says which status failed, without any URL', async () => {
+  const { service, logger } = setup(() => reply(429, 'x', true), { queries: ['q'], retries: 0 });
+  await assert.rejects(service.getNews());
+  assert.deepEqual(logger.logged[0], ['news_query_failed', { code: 'HTTP_ERROR', status: 429 }]);
+});

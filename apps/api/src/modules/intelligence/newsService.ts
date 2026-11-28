@@ -8,10 +8,28 @@ import type { DisruptionEvent } from '@portchimera/core/v2';
 import { ProviderError, defaultSleep, fetchJson } from './providerHttp.ts';
 import type { FetchLike } from './providerHttp.ts';
 
+/** Wraps a fetch so that two calls never start closer together than `gapMs`. */
+export function spaced(
+  fetchImpl: FetchLike,
+  now: () => number,
+  sleep: (ms: number) => Promise<void>,
+  gapMs: number,
+): FetchLike {
+  let next = 0;
+  return async (url, init) => {
+    const wait = next - now();
+    if (wait > 0) await sleep(wait);
+    next = now() + gapMs;
+    return fetchImpl(url, init);
+  };
+}
+
 export const NEWS_TTL_MS = 15 * 60 * 1000;
 /** A manual refresh inside this window is answered from the cache, so a user cannot hammer GDELT. */
 export const NEWS_MIN_REFRESH_MS = 60 * 1000;
 const MAX_EVENTS = 300;
+/** GDELT asks clients for at most one request every 5 seconds; keep a small margin. */
+export const GDELT_MIN_GAP_MS = 5200;
 
 export interface NewsSnapshot {
   readonly events: readonly DisruptionEvent[];
@@ -38,6 +56,8 @@ export interface NewsServiceDeps {
   ttlMs?: number;
   timeoutMs?: number;
   retries?: number;
+  /** Minimum time between two provider requests. Tests set 0. */
+  requestGapMs?: number;
   logger?: { warn(...a: unknown[]): void };
   queries?: readonly string[];
 }
@@ -65,13 +85,14 @@ export function createNewsService(deps: NewsServiceDeps): NewsService {
   const ttl = deps.ttlMs ?? NEWS_TTL_MS;
   const logger = deps.logger ?? console;
   const queries = deps.queries ?? GDELT_TOPIC_QUERIES;
+  const sleep = deps.sleep ?? defaultSleep;
   const http = {
-    fetchImpl: deps.fetchImpl,
+    fetchImpl: spaced(deps.fetchImpl, now, sleep, deps.requestGapMs ?? GDELT_MIN_GAP_MS),
     timeoutMs: deps.timeoutMs ?? 8000,
     retries: deps.retries ?? 1,
     backoffMs: 500,
     maxBytes: 2_000_000,
-    sleep: deps.sleep ?? defaultSleep,
+    sleep,
   };
 
   let cache: { snapshot: NewsSnapshot; at: number } | null = null;
@@ -101,7 +122,10 @@ export function createNewsService(deps: NewsServiceDeps): NewsService {
       } catch (err) {
         failed += 1;
         lastCode = err instanceof ProviderError ? err.code : 'UNAVAILABLE';
-        logger.warn('news_query_failed', { code: lastCode });
+        logger.warn('news_query_failed', {
+          code: lastCode,
+          status: err instanceof ProviderError ? err.status : null,
+        });
       }
     }
     if (ok === 0) return { error: lastCode };
