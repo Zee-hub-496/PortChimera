@@ -505,3 +505,33 @@ test('selectEvents puts route-matched reports first, then the area named in the 
     rotterdam.id,
   );
 });
+
+test('a grouped citation such as [S1, S2] still yields every source with its server link', async () => {
+  const { alice } = world();
+  const r = await build({
+    provider: fakeProvider('Hijackings were reported by media [S1, S2, S3].').provider,
+  }).chat(alice, 'user-alice', {
+    message: 'Summarize recent maritime incidents.',
+    history: [],
+  });
+  assert.equal(r.answer, 'Hijackings were reported by media [S1][S2][S3].');
+  assert.deepEqual(
+    r.sources.map((x) => x.id),
+    ['S1', 'S2', 'S3'],
+  );
+  assert.ok(r.sources.every((x) => x.url.startsWith('https://news.example.com/')));
+});
+
+test('a grouped citation with a number that does not exist keeps only the real ones', async () => {
+  const { alice } = world();
+  const r = await build({ provider: fakeProvider('See [S1, S9].').provider }).chat(
+    alice,
+    'user-alice',
+    { message: 'x', history: [] },
+  );
+  assert.equal(r.answer, 'See [S1].');
+  assert.deepEqual(
+    r.sources.map((x) => x.id),
+    ['S1'],
+  );
+});

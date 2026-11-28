@@ -16,7 +16,13 @@ import {
   toSource,
 } from './context.ts';
 import type { AssistantContext, SourceRef } from './context.ts';
-import { SYSTEM_PROMPT, buildUserPrompt, citedNumbers, cleanAnswer } from './prompt.ts';
+import {
+  SYSTEM_PROMPT,
+  buildUserPrompt,
+  citedNumbers,
+  cleanAnswer,
+  normalizeCitations,
+} from './prompt.ts';
 import type { ConversationTurn } from './prompt.ts';
 import { AssistantError } from './provider.ts';
 import type { AssistantProvider } from './provider.ts';
@@ -258,7 +264,7 @@ export function createAssistantService(deps: AssistantDeps): AssistantService {
 
       // 5. Clean the answer. Links come only from the server's own list, never from the model.
       const known = sources.length;
-      const answer = cleanAnswer(text).replace(MARKER, (m, n: string) =>
+      const answer = normalizeCitations(cleanAnswer(text)).replace(MARKER, (m, n: string) =>
         Number(n) >= 1 && Number(n) <= known ? m : '',
       );
       const cited = citedNumbers(answer);

@@ -8,9 +8,11 @@ import {
 } from '../../src/modules/assistant/provider.ts';
 import type { PostFetch, PostResponseLike } from '../../src/modules/assistant/provider.ts';
 import {
+  SYSTEM_PROMPT,
   buildUserPrompt,
   cleanAnswer,
   citedNumbers,
+  normalizeCitations,
   stripUrls,
 } from '../../src/modules/assistant/prompt.ts';
 
@@ -167,4 +169,23 @@ test('buildUserPrompt puts the question last and outside the data blocks, and re
   assert.ok(p.indexOf('<context>') < p.indexOf('</context>'));
   assert.equal(p.split('</context>').length, 2); // the history cannot close the context block
   assert.ok(p.trimEnd().endsWith('Question from the user: What now?'));
+});
+
+test('grouped citations like [S1, S2] are split into separate markers, and other brackets are left alone', () => {
+  assert.equal(normalizeCitations('Seen [S1, S2, S3].'), 'Seen [S1][S2][S3].');
+  assert.equal(normalizeCitations('Seen [S1; S3] and [S10, S11]'), 'Seen [S1][S3] and [S10][S11]');
+  assert.equal(normalizeCitations('Seen [S1, 2].'), 'Seen [S1][S2].');
+  assert.equal(normalizeCitations('Seen [ S1 , S2 ]'), 'Seen [S1][S2]');
+  assert.equal(normalizeCitations('Already [S1][S2] fine'), 'Already [S1][S2] fine');
+  assert.equal(
+    normalizeCitations('A list [1, 2] and [S1, S2 unfinished'),
+    'A list [1, 2] and [S1, S2 unfinished',
+  );
+  assert.equal(normalizeCitations('[S01, S2]'), '[S1][S2]');
+  assert.deepEqual(citedNumbers(normalizeCitations('x [S2, S1, S2]')), [2, 1]);
+});
+
+test('the rules ask for one marker per bracket and plain dates', () => {
+  assert.match(SYSTEM_PROMPT, /one marker per bracket/);
+  assert.match(SYSTEM_PROMPT, /never as raw timestamps/);
 });

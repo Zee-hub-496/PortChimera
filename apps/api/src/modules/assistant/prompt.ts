@@ -13,8 +13,8 @@ export const SYSTEM_PROMPT = [
   '4. A news report is not confirmed fact. Only say a closure or restriction is official if the context marks that source as OFFICIAL_SOURCE. For MEDIA_REPORT or UNVERIFIED_REPORT say "reported by" and that it is not confirmed.',
   '5. Never call a shipment safe, cleared or fraudulent. Document differences are "possible inconsistencies that need manual verification".',
   '6. Route costs, times and risk scores are illustrative. Say so when you quote them. Oil prices are a market benchmark, not a freight rate or insurance cost, and do not change route risk.',
-  '7. Cite news facts with the marker given in the context, for example [S1]. Cite only markers that exist. Never write web addresses or links yourself.',
-  '8. Say how fresh the news is when it matters (the context gives the date and whether it is a saved snapshot or stale). Never call it real-time or live.',
+  '7. Cite news facts with the marker given in the context, one marker per bracket, for example [S1][S2]. Never put several markers in one bracket. Cite only markers that exist. Never write web addresses or links yourself.',
+  '8. Say how fresh the news is when it matters (the context gives the date and whether it is a saved snapshot or stale). Never call it real-time or live. Write dates in plain form such as 28 Nov 2026, never as raw timestamps.',
   '9. Be brief and plain: short paragraphs or a few bullets. No headings, no tables, no code.',
 ].join('\n');
 
@@ -69,4 +69,19 @@ export function citedNumbers(answer: string): number[] {
     if (!seen.includes(n)) seen.push(n);
   }
   return seen;
+}
+
+/**
+ * Models often group citations as [S1, S2] or [S1; S3]. Turns them into separate markers
+ * ([S1][S2]) so each one can be checked against the server's source list and shown as a link.
+ * Text that is not a marker group (for example "[1, 2]") is left alone.
+ */
+export function normalizeCitations(text: string): string {
+  return text.replace(
+    /\[\s*S(\d{1,2})((?:\s*[,;]\s*S?\d{1,2})+)\s*\]/g,
+    (_m, first: string, rest: string) => {
+      const numbers = [first, ...(rest.match(/\d{1,2}/g) ?? [])];
+      return numbers.map((n) => `[S${Number(n)}]`).join('');
+    },
+  );
 }
