@@ -13,9 +13,9 @@ Computed from `docs/TRACKER.md` (`npm run progress`). Done counts 1, partly done
 <!-- progress:start -->
 
 ```text
-Overall                             ███████░░░░░░░░░░░░░  37%  done 20, partly 6, open 37, not planned 12
+Overall                             ████████░░░░░░░░░░░░  40%  done 22, partly 6, open 35, not planned 12
 
-A. Critical path to submission      ██░░░░░░░░░░░░░░░░░░  12%  done 2, partly 0, open 15
+A. Critical path to submission      █████░░░░░░░░░░░░░░░  24%  done 4, partly 0, open 13
 B. Engineering foundation           ███████████████░░░░░  75%  done 4, partly 1, open 1, not planned 2
 C. Maritime Intelligence            █████████████░░░░░░░  65%  done 5, partly 3, open 2, not planned 2
 D. Chimera Copilot                  █████████░░░░░░░░░░░  44%  done 3, partly 1, open 4, not planned 1

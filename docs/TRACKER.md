@@ -11,9 +11,9 @@ Last updated: 2026-11-28 (PR #51 merged into `main` at `a5209fe`). Deadline: Dec
 <!-- progress:start -->
 
 ```text
-Overall                             ███████░░░░░░░░░░░░░  37%  done 20, partly 6, open 37, not planned 12
+Overall                             ████████░░░░░░░░░░░░  40%  done 22, partly 6, open 35, not planned 12
 
-A. Critical path to submission      ██░░░░░░░░░░░░░░░░░░  12%  done 2, partly 0, open 15
+A. Critical path to submission      █████░░░░░░░░░░░░░░░  24%  done 4, partly 0, open 13
 B. Engineering foundation           ███████████████░░░░░  75%  done 4, partly 1, open 1, not planned 2
 C. Maritime Intelligence            █████████████░░░░░░░  65%  done 5, partly 3, open 2, not planned 2
 D. Chimera Copilot                  █████████░░░░░░░░░░░  44%  done 3, partly 1, open 4, not planned 1
@@ -31,8 +31,8 @@ Everything in this section must be finished, in this order, to submit. "Next" al
 
 - [x] (owner) Merge the 2.0 pull request into `main` (PR #51, merge commit `a5209fe`, CI was green: secret scan, typecheck, lint, format, tests, web build).
 - [x] (owner) Set Render `NODE_VERSION` to 22.18.0 or newer and add `EIA_API_KEY` (owner-reported 2026-11-28; the health page result was not shown to the agent).
-- [ ] (owner) The new features did not show on Render and Vercel after the merge (reported 2026-11-28). Follow `docs/DEPLOYMENT.md`, section "Is 2.0 live?", and send what `/api/health` shows, which commit Render and Vercel say is Live, and the browser's Network status for the `news` request. The code is on `main`; this is a deployment problem.
-- [ ] (owner) Confirm the deploy: Render deploy says Live, https://portchimera.onrender.com/api/health says `ok`, Vercel shows the new "Maritime Intelligence" menu on https://port-chimera.vercel.app. If the API does not start, check `NODE_VERSION`, then revert PR #51.
+- [x] (owner) The new features did not show on Render and Vercel right after the merge (reported 2026-11-28); the owner later reported they work (Render and Vercel had to finish deploying the merge). Steps for any future case: `docs/DEPLOYMENT.md`, "Is 2.0 live?".
+- [x] (owner) Confirm the deploy: owner reported on 2026-11-28 that World Monitor, Copilot, Energy Watch and the other new features work on the deployed site (Render and Vercel). The agent could not check this itself; `/api/health` shows the Node version and mounted routes once PR #53 is deployed.
 - [ ] (owner) Send a screenshot of Energy Watch showing the Brent price and chart (local or live). The probe already returned live prices ($91.80, 24 Nov 2026).
 - [ ] (owner) Run the live-site checks `docs/E2E_CHECKLIST.md` rows N1 to N20 on https://port-chimera.vercel.app and send the results (PASS, FAIL or NOT TESTED per row). The agent writes them into the checklist.
 - [ ] (agent) Fix everything that failed on the live site (a failing demo path is P0), then re-check with the owner.
