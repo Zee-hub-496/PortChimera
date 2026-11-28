@@ -75,6 +75,8 @@ export function createApp(env, { logger = console, auth = null, rateLimitMax = 1
     const protect = requireAuth({ ...auth, logger });
     // One set of news, energy and exposure services, shared by the intelligence routes and the Copilot.
     const intelligenceServices = createIntelligenceServices({ env, logger });
+    // Read by server.js to start the automatic refresh. Not used by any route.
+    app.locals.intelligenceServices = intelligenceServices;
     mountProtectedRoutes(app, protect, {
       auth: authRouter,
       shipments: shipmentsRouter,
