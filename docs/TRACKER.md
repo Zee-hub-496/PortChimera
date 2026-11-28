@@ -11,9 +11,9 @@ Last updated: 2026-11-28 (PR #51 merged into `main` at `a5209fe`). Deadline: Dec
 <!-- progress:start -->
 
 ```text
-Overall                             ████████░░░░░░░░░░░░  40%  done 22, partly 6, open 35, not planned 12
+Overall                             ████████░░░░░░░░░░░░  41%  done 23, partly 6, open 34, not planned 12
 
-A. Critical path to submission      █████░░░░░░░░░░░░░░░  24%  done 4, partly 0, open 13
+A. Critical path to submission      ██████░░░░░░░░░░░░░░  29%  done 5, partly 0, open 12
 B. Engineering foundation           ███████████████░░░░░  75%  done 4, partly 1, open 1, not planned 2
 C. Maritime Intelligence            █████████████░░░░░░░  65%  done 5, partly 3, open 2, not planned 2
 D. Chimera Copilot                  █████████░░░░░░░░░░░  44%  done 3, partly 1, open 4, not planned 1
@@ -36,7 +36,7 @@ Everything in this section must be finished, in this order, to submit. "Next" al
 - [ ] (owner) Send a screenshot of Energy Watch showing the Brent price and chart (local or live). The probe already returned live prices ($91.80, 24 Nov 2026).
 - [ ] (owner) Run the live-site checks `docs/E2E_CHECKLIST.md` rows N1 to N20 on https://port-chimera.vercel.app and send the results (PASS, FAIL or NOT TESTED per row). The agent writes them into the checklist.
 - [ ] (agent) Fix everything that failed on the live site (a failing demo path is P0), then re-check with the owner.
-- [ ] (agent) Update `docs/DEVPOST_DRAFT.md` for 2.0: description, built-with list, honest limits, the Kiro usage text from `docs/KIRO_USAGE.md`, no claim the video does not show.
+- [x] (agent) Update `docs/DEVPOST_DRAFT.md` for 2.0 (done 2026-11-28; two screenshots still pending from the owner, and the Kiro usage text needs a last check against what the video shows): description, built-with list, honest limits, the Kiro usage text from `docs/KIRO_USAGE.md`, no claim the video does not show.
 - [ ] (owner) Read the official rules page https://kiroween.devpost.com/rules (the agent is blocked from it): video length limit, required items, repository requirements, student prize eligibility. Tell the agent anything that differs from `docs/DEMO.md`.
 - [ ] (owner) Dec 2 evening, the 2.0 freeze decision: is every step of the demo path reliable on the live site? If not, record the fallback script (original app, in `docs/DEMO.md`) and stop changing features.
 - [ ] (owner) Create the synthetic demo data in a throwaway demo account, following `docs/DEMO.md` (shipment `DEMO-001` Rotterdam to Karachi, the three PDFs from `fixtures/documents/`, read, approve, run the cross-check). Real data must never be used: the free Gemini tier may be read by Google.
