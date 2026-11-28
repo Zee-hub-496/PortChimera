@@ -16,6 +16,14 @@ Checked on 2026-11-28 by web search only. The agent sandbox cannot call these se
 
 `apps/api/data/news-snapshot.json` holds a real GDELT result saved by `npm run snapshot:news`. It is shown only when no live cache exists, always labelled "Showing a saved snapshot" with its date, and is replaced as soon as a live search succeeds. The file is validated like any input (bad items dropped, text cleaned, source class recomputed from the URL). It contains only headlines, links, dates and source names. Without the file the page simply has no fallback.
 
+### How the news stays current
+
+1. **On visits (about every 15 minutes at most).** When a signed-in user opens World Monitor or Shipment Exposure and the cached list is older than 15 minutes, the API refreshes from GDELT in the background and answers at once with what it has. The free Render service sleeps and has no background worker, so there is no timer: freshness depends on use.
+2. **Daily snapshot.** `.github/workflows/news-snapshot.yml` runs `npm run snapshot:news` every day at 05:30 UTC and commits `apps/api/data/news-snapshot.json` when it changed, which redeploys the API. It runs from the default branch, so it starts after the merge to `main`. It can also be started by hand from the GitHub Actions tab. Status: written, NOT TESTED (GitHub Actions cannot run from a feature branch).
+3. **By hand.** `npm run snapshot:news`, then commit the file. Do this on Dec 3 before the demo so the saved date is recent.
+
+If GDELT gives nothing usable, the job fails and the old snapshot stays. The page always shows the date of the data and says when it is a saved snapshot.
+
 ## UKMTO (official maritime security reports)
 
 - The site publishes recent incidents as a web page at https://www.ukmto.org/recent-incidents. We found **no official RSS feed or API**; a third-party feed builder says the same ([Feeder](https://feeder.co/discover/74a4414022/ukmto-org-recent-incidents)).

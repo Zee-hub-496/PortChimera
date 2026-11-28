@@ -1,0 +1,45 @@
+name: Refresh news snapshot
+
+# Once a day, fetch real shipping news from GDELT and save it as the fallback snapshot that the
+# API shows when its own live search is slow or refused. If GDELT gives nothing usable, the job
+# fails and the old snapshot stays. It uses only the built-in GITHUB_TOKEN and no other secret.
+#
+# GitHub runs scheduled workflows only from the default branch, so this starts working once it
+# is merged into main. Run it by hand from the Actions tab with "Run workflow" at any time.
+
+on:
+  schedule:
+    - cron: '30 5 * * *' # 05:30 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch news from GDELT
+        run: npm run snapshot:news
+      - name: Commit when the snapshot changed
+        run: |
+          if git diff --quiet -- apps/api/data/news-snapshot.json; then
+            echo "Snapshot unchanged, nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/data/news-snapshot.json
+          git commit -m "data: refresh news snapshot"
+          git push
