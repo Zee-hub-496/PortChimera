@@ -10,6 +10,7 @@ import {
   CATEGORY_LABELS,
   CHOKEPOINT_NAMES,
   NEWS_PAGE_SIZE,
+  OFFICIAL_LINKS,
   REGION_OPTIONS,
   SOURCE_CLASS_LABELS,
   SOURCE_CLASS_TONES,
@@ -24,6 +25,7 @@ import {
   newsFreshness,
   pctTone,
 } from '../src/lib/intelligenceView.ts';
+import { OFFICIAL_SOURCE_LINKS } from '../../api/src/modules/intelligence/officialLinks.ts';
 import { buildBreadcrumbs } from '../src/lib/breadcrumbs.js';
 import { PAGE_ITEMS } from '../src/lib/search.js';
 
@@ -191,4 +193,9 @@ test('breadcrumbs and search know the new pages', () => {
   assert.ok(signedIn.includes('/intelligence/energy'));
   const signedOut = PAGE_ITEMS(false).map((p: { to: string }) => p.to);
   assert.ok(!signedOut.some((to: string) => to.startsWith('/intelligence')));
+});
+
+test('the fallback official links equal the API list and are https', () => {
+  assert.deepEqual(OFFICIAL_LINKS, OFFICIAL_SOURCE_LINKS);
+  assert.ok(OFFICIAL_LINKS.every((l) => l.url.startsWith('https://')));
 });

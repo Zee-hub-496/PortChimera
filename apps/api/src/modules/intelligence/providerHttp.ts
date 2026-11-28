@@ -81,6 +81,10 @@ async function attempt(url: string, o: FetchJsonOptions): Promise<unknown> {
     try {
       return JSON.parse(body) as unknown;
     } catch {
+      // Some providers (GDELT) answer a rate limit with a plain-text page and a normal status.
+      if (/limit requests|too many requests|rate limit/i.test(body.slice(0, 500))) {
+        throw new ProviderError('HTTP_ERROR', 'The data provider is rate limiting requests', 429);
+      }
       throw new ProviderError('BAD_PAYLOAD', 'The data provider did not return JSON');
     }
   } finally {

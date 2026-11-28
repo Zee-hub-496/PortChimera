@@ -14,12 +14,11 @@ export const GDELT_MAX_RECORDS = 75;
 const GDELT_ENDPOINT = 'https://api.gdeltproject.org/api/v2/doc/doc';
 const MAX_TITLE = 300;
 
-/** Topic queries. Each is one request; the service runs few of them and caches the result. */
+/** Topic queries. Each is one request and GDELT allows one per 5 seconds, so keep this short. */
 export const GDELT_TOPIC_QUERIES: readonly string[] = Object.freeze([
-  '(tanker OR "cargo ship" OR "container ship" OR vessel) (attack OR hijack OR seized OR piracy OR pirates OR missile OR drone) sourcelang:english',
+  '(tanker OR "cargo ship" OR "container ship") (attack OR hijack OR seized OR piracy OR pirates OR missile OR drone OR sanctions OR typhoon) sourcelang:english',
   '("Red Sea" OR "Strait of Hormuz" OR "Suez Canal" OR "Bab el-Mandeb" OR "Gulf of Aden" OR "Strait of Malacca" OR "Taiwan Strait") (shipping OR vessel OR tanker OR maritime) sourcelang:english',
   '(port OR terminal) (strike OR congestion OR closed OR closure) (shipping OR container OR cargo) sourcelang:english',
-  '(shipping OR tanker) (sanctions OR typhoon OR cyclone OR "oil export") sourcelang:english',
 ]);
 
 /** URL for one GDELT article-list request. No key is needed. */

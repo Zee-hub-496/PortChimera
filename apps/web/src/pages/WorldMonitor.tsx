@@ -21,6 +21,7 @@ import {
 import { getNews } from '../lib/intelligenceApi.ts';
 import {
   CATEGORY_LABELS,
+  OFFICIAL_LINKS,
   REGION_OPTIONS,
   SOURCE_CLASS_LABELS,
   newsFreshness,
@@ -256,7 +257,7 @@ export default function WorldMonitor() {
               read them automatically.
             </p>
             <ul className="mt-3 flex flex-col gap-2">
-              {(data?.meta.officialLinks ?? []).map((l) => (
+              {(data?.meta.officialLinks ?? OFFICIAL_LINKS).map((l) => (
                 <li key={l.url}>
                   <a
                     href={l.url}

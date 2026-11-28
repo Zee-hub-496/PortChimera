@@ -65,6 +65,21 @@ export const RELEVANCE_TONES: Record<DisruptionEvent['relevance'], Tone> = {
 
 export const NEWS_PAGE_SIZE = 20;
 
+/** Shown even when the news feed fails. Same list as the API's officialLinks.ts (tested). */
+export const OFFICIAL_LINKS = [
+  {
+    name: 'UKMTO recent incidents',
+    url: 'https://www.ukmto.org/recent-incidents',
+    note: 'Open the official page. Not read automatically.',
+  },
+  {
+    name: 'MARAD U.S. maritime advisories',
+    url: 'https://www.maritime.dot.gov/msci-advisories',
+    note: 'Open the official page. Not read automatically.',
+  },
+  { name: 'IMO', url: 'https://www.imo.org/', note: 'International Maritime Organization.' },
+] as const;
+
 export interface NewsFilters {
   q?: string;
   region?: string;
