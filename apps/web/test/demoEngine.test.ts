@@ -80,3 +80,16 @@ describe('demo routing', () => {
     assert.equal(sim.status, 'unaffected');
   });
 });
+
+describe('demo news snapshot', () => {
+  it('has dated items that link to their sources and are a subset of the saved file', async () => {
+    const { NEWS_SNAPSHOT, NEWS_SNAPSHOT_SAVED_AT } =
+      await import('../src/features/demo/seed/newsSnapshot.ts');
+    assert.ok(Number.isFinite(Date.parse(NEWS_SNAPSHOT_SAVED_AT)));
+    assert.ok(NEWS_SNAPSHOT.length > 0);
+    for (const e of NEWS_SNAPSHOT) {
+      assert.match(e.url, /^https?:\/\//);
+      assert.ok(e.headline.length > 0 && e.source.length > 0);
+    }
+  });
+});

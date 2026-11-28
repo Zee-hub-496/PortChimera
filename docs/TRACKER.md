@@ -11,13 +11,13 @@ Last updated: 2026-11-28 (PR #51 merged into `main` at `a5209fe`). Deadline: Dec
 <!-- progress:start -->
 
 ```text
-Overall                             ████████░░░░░░░░░░░░  41%  done 23, partly 8, open 35, not planned 12
+Overall                             ████████░░░░░░░░░░░░  41%  done 23, partly 9, open 35, not planned 12
 
 A. Critical path to submission      ██████░░░░░░░░░░░░░░  29%  done 5, partly 0, open 12
 B. Engineering foundation           ███████████████░░░░░  75%  done 4, partly 1, open 1, not planned 2
 C. Maritime Intelligence            █████████████░░░░░░░  65%  done 5, partly 3, open 2, not planned 2
 D. Chimera Copilot                  █████████░░░░░░░░░░░  44%  done 3, partly 1, open 4, not planned 1
-E. Frontend design and performance  ███░░░░░░░░░░░░░░░░░  15%  done 1, partly 1, open 8, not planned 3
+E. Frontend design and performance  ████░░░░░░░░░░░░░░░░  18%  done 1, partly 2, open 8, not planned 3
 F. Testing and security             █████████░░░░░░░░░░░  43%  done 2, partly 2, open 3, not planned 2
 G. Documentation and release        ██████████░░░░░░░░░░  50%  done 3, partly 0, open 3
 H. Older open work                  ░░░░░░░░░░░░░░░░░░░░   0%  done 0, partly 0, open 2, not planned 2
@@ -90,7 +90,8 @@ Everything in this section must be finished, in this order, to submit. "Next" al
 - [x] "Maritime Intelligence" navigation group, lazy-loaded pages, skeletons, empty and error states, typed UI wrapper, entrance animation that respects reduced motion.
 - [~] (agent) Frontend redesign part 1 (branch `feat/frontend-redesign`, draft PR): violet and ocean colour tokens (contrast test passes), motion kit, original SVG ship and route scenes, new landing page, public `/demo` that runs the real core cross-check and A\* routing in the browser on synthetic data, new auth side panel. Written without a build: nothing was rendered.
 - [ ] (owner) On the redesign branch run `npm install`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build -w @portchimera/web`, open `/` and `/demo` in light and dark mode, and send the errors or screenshots.
-- [ ] (agent) Redesign part 2: dashboard, shipments, documents, cross-check, route planner, shell grouping, Copilot polish, demo news and energy snapshot tab. Only after part 1 builds and looks right.
+- [~] (agent) Redesign part 2 (same draft PR): sidebar in five groups, fade between pages, dashboard Maritime Intelligence cards (latest reports, Brent) with their own loading and error states, staggered KPI cards, empty-state illustration, demo news snapshot tab, `e2e/public.spec.ts` (not run). Written without a build.
+- [ ] (agent) Redesign part 3, only after the owner's build results: shipment list and detail, documents, cross-check, route planner and Copilot page-level redesign, per-width screenshots, bundle split.
 - [ ] (owner) Check every new page and the Copilot at 360, 390, 768, 1366 and 1920 px, light and dark theme, and send screenshots (or run the Playwright phone tests).
 - [ ] (agent) Fix what the width and theme checks find; save screenshots under `docs/screenshots/`.
 - [ ] (owner) Run Lighthouse accessibility on Dashboard, World Monitor, Shipment Exposure and send the scores. (agent) fix issues below 90.

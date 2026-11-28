@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   FileText,
   MessageSquare,
+  Newspaper,
   Route as RouteIcon,
   ShieldAlert,
   XCircle,
@@ -25,10 +26,19 @@ import {
 } from './demoEngine.ts';
 import type { DemoFinding, DemoRoute, Objective } from './demoEngine.ts';
 import { COPILOT_SCRIPT } from './copilotScript.ts';
+import { NEWS_SNAPSHOT, NEWS_SNAPSHOT_SAVED_AT } from './seed/newsSnapshot.ts';
+import {
+  CATEGORY_LABELS,
+  SOURCE_CLASS_LABELS,
+  formatAge,
+  formatUtc,
+} from '../../lib/intelligenceView.ts';
+import type { CategoryId, SourceClassId } from '../../lib/intelligenceView.ts';
 
 const TABS = [
   { id: 'documents', label: 'Documents and cross-check', Icon: FileText },
   { id: 'routing', label: 'Route and crisis', Icon: RouteIcon },
+  { id: 'intelligence', label: 'News snapshot', Icon: Newspaper },
   { id: 'copilot', label: 'Copilot preview', Icon: MessageSquare },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -325,6 +335,56 @@ function RoutingPanel() {
   );
 }
 
+// ---------- News snapshot ----------
+
+function SnapshotPanel() {
+  const ageSeconds = Math.max(0, (Date.now() - Date.parse(NEWS_SNAPSHOT_SAVED_AT)) / 1000);
+  return (
+    <div className="space-y-4">
+      <div role="note" className="rounded-xl bg-warn-soft p-3 text-sm text-fg">
+        <p className="font-semibold">Saved snapshot, not live</p>
+        <p className="mt-0.5 text-muted">
+          These are real reports saved on {formatUtc(NEWS_SNAPSHOT_SAVED_AT)} (
+          {formatAge(ageSeconds)}). They may be outdated, and media reports are not official
+          confirmation. Sign in to see the current World Monitor and Energy Watch.
+        </p>
+      </div>
+      <ul className="grid gap-3 md:grid-cols-2">
+        {NEWS_SNAPSHOT.map((e) => (
+          <li key={e.id}>
+            <Card as="article" className="h-full p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge>{CATEGORY_LABELS[e.category as CategoryId] ?? e.category}</Badge>
+                <Badge tone="warn">
+                  {SOURCE_CLASS_LABELS[e.sourceClass as SourceClassId] ?? e.sourceClass}
+                </Badge>
+              </div>
+              <h3 className="mt-2 text-sm font-semibold leading-snug text-fg">
+                <a
+                  href={e.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  {e.headline}
+                  <span className="sr-only"> (opens the original article in a new tab)</span>
+                </a>
+              </h3>
+              <p className="mt-2 text-xs text-muted">
+                {e.source}. Published {formatUtc(e.publishedAt) ?? 'at an unknown time'}.
+              </p>
+            </Card>
+          </li>
+        ))}
+      </ul>
+      <Card className="p-4 text-sm text-muted">
+        Energy Watch shows the Brent price from the U.S. Energy Information Administration. The demo
+        does not show prices, because a saved price would look current when it is not.
+      </Card>
+    </div>
+  );
+}
+
 // ---------- Copilot preview ----------
 
 function CopilotPanel() {
@@ -460,6 +520,7 @@ export default function DemoPage() {
       >
         {tab === 'documents' && <DocumentsPanel />}
         {tab === 'routing' && <RoutingPanel />}
+        {tab === 'intelligence' && <SnapshotPanel />}
         {tab === 'copilot' && <CopilotPanel />}
       </div>
 
