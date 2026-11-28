@@ -88,7 +88,8 @@ export function createNewsService(deps: NewsServiceDeps): NewsService {
   const sleep = deps.sleep ?? defaultSleep;
   const http = {
     fetchImpl: spaced(deps.fetchImpl, now, sleep, deps.requestGapMs ?? GDELT_MIN_GAP_MS),
-    timeoutMs: deps.timeoutMs ?? 8000,
+    // GDELT searches can be slow, so give each one time before giving up.
+    timeoutMs: deps.timeoutMs ?? 20_000,
     retries: deps.retries ?? 1,
     backoffMs: 500,
     maxBytes: 2_000_000,

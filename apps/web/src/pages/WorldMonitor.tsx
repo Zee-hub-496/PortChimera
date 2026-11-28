@@ -194,6 +194,9 @@ export default function WorldMonitor() {
 
           {!data && !error && (
             <div className="flex flex-col gap-3" aria-label="Loading events">
+              <p role="status" className="text-sm text-muted">
+                Contacting the news source. The first load can take up to a minute.
+              </p>
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-28" />
               ))}

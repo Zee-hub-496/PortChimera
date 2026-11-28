@@ -22,7 +22,8 @@
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "seed:generate": "node scripts/generate-routing-seed.mjs",
     "demo:routes": "node scripts/demo-routes.mjs",
-    "typecheck": "node scripts/typecheck.mjs"
+    "typecheck": "node scripts/typecheck.mjs",
+    "probe:gdelt": "node scripts/probe-gdelt.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

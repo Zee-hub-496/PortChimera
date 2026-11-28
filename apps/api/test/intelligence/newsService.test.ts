@@ -285,3 +285,17 @@ test('the log says which status failed, without any URL', async () => {
   await assert.rejects(service.getNews());
   assert.deepEqual(logger.logged[0], ['news_query_failed', { code: 'HTTP_ERROR', status: 429 }]);
 });
+
+test('a timeout is not retried, so a silent provider does not double the wait', async () => {
+  const { service, f } = setup(
+    (_u, _n, signal) =>
+      new Promise((_resolve, reject) =>
+        signal.addEventListener('abort', () =>
+          reject(Object.assign(new Error('aborted'), { name: 'AbortError' })),
+        ),
+      ),
+    { queries: ['q'], retries: 3, timeoutMs: 20 },
+  );
+  await assert.rejects(service.getNews());
+  assert.equal(f.calls.length, 1);
+});

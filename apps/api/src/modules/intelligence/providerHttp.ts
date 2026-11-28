@@ -38,10 +38,10 @@ export interface FetchJsonOptions {
 export const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
+// A timeout is not retried: waiting a second time for a provider that is not answering only
+// makes the page slower. Network errors, 429 and 5xx are retried.
 const isTransient = (e: ProviderError): boolean =>
-  e.code === 'TIMEOUT' ||
-  e.code === 'NETWORK' ||
-  (e.code === 'HTTP_ERROR' && (e.status === 429 || (e.status ?? 0) >= 500));
+  e.code === 'NETWORK' || (e.code === 'HTTP_ERROR' && (e.status === 429 || (e.status ?? 0) >= 500));
 
 async function attempt(url: string, o: FetchJsonOptions): Promise<unknown> {
   const controller = new AbortController();
