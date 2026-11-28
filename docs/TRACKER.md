@@ -11,14 +11,14 @@ Last updated: 2026-11-28 (PR #51 merged into `main` at `a5209fe`). Deadline: Dec
 <!-- progress:start -->
 
 ```text
-Overall                             ████████░░░░░░░░░░░░  41%  done 23, partly 6, open 34, not planned 12
+Overall                             ████████░░░░░░░░░░░░  42%  done 23, partly 7, open 33, not planned 12
 
 A. Critical path to submission      ██████░░░░░░░░░░░░░░  29%  done 5, partly 0, open 12
 B. Engineering foundation           ███████████████░░░░░  75%  done 4, partly 1, open 1, not planned 2
 C. Maritime Intelligence            █████████████░░░░░░░  65%  done 5, partly 3, open 2, not planned 2
 D. Chimera Copilot                  █████████░░░░░░░░░░░  44%  done 3, partly 1, open 4, not planned 1
 E. Frontend design and performance  ███░░░░░░░░░░░░░░░░░  14%  done 1, partly 0, open 6, not planned 3
-F. Testing and security             ███████░░░░░░░░░░░░░  36%  done 2, partly 1, open 4, not planned 2
+F. Testing and security             █████████░░░░░░░░░░░  43%  done 2, partly 2, open 3, not planned 2
 G. Documentation and release        ██████████░░░░░░░░░░  50%  done 3, partly 0, open 3
 H. Older open work                  ░░░░░░░░░░░░░░░░░░░░   0%  done 0, partly 0, open 2, not planned 2
 ```
@@ -106,7 +106,7 @@ Everything in this section must be finished, in this order, to submit. "Next" al
 - [ ] (owner) Two-user HTTP checks for the new routes on the deployed API (exposure, simulate, Copilot with another user's shipment id must give 404). The Playwright "two users" test does this.
 - [ ] (owner) Older open security checks: HTTP-level REST and Storage tests S3 to S6 in `docs/E2E_CHECKLIST.md` and `docs/DAY6_SECURITY_TEST.md` section 3.
 - [ ] (owner) Rate-limit check through the proxy (130 requests) and the wake-up behaviour after the API has slept.
-- [ ] (owner) Set up the UptimeRobot keep-alive monitor (`docs/DEPLOYMENT.md`) and test after 20 minutes of silence.
+- [~] (owner) UptimeRobot keep-alive monitor: created 2026-11-28, screenshot shows one HTTP monitor `portchimera.onrender.com` Up (0 down, 100 percent). Not yet confirmed: that its URL ends in `/api/health`, that the interval is 5 minutes, and that the API stays awake after 20 minutes of silence.
 - [-] Close the known gaps S-1 and S-2 (a user can change their own document status and add audit entries by calling Supabase directly). Disclosed in the README; moving those writes to the server is too risky before the deadline.
 - [-] The customs, HS-code and duty module. Not to be started in this sprint.
 
