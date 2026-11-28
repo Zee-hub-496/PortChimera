@@ -46,7 +46,8 @@ If GDELT gives nothing usable, the job fails and the old snapshot stays. The pag
 - Rows are reported with `period` (date), `series`, `value` (a string) and `units`. The parser accepts strings and numbers and drops anything else.
 - Needs a free key from https://www.eia.gov/opendata/, stored only as `EIA_API_KEY` on Render.
 - **2026-11-28:** the first run with a real key showed Energy Watch as "not available" (HTTP status not logged at the time). The request now uses the documented `data[0]=value` form, and `npm run probe:eia` prints what EIA answers without showing the key. Result of the probe: see `docs/V2_PLAN.md` session log.
-- Not yet verified live: the exact response envelope and the daily-data delay. The first live call must be made with the real key from Render or the owner's machine, and this file updated with what came back.
+- **Verified live 2026-11-28 (owner, `npm run probe:eia`):** HTTP 200 for both `data[0]=value` and `data[]=value`; rows carry `period` (date), `value` (a string, for example "91.8"), `series` (`RBRTE`), `units` (`$/BBL`) and descriptive fields. The newest row was dated 2026-11-24, so EIA runs several days behind; the stale limit is 10 days. Requests answered in about 0.4 to 2 seconds. The API key arrives in a second email after the verification link, and the verification link's own `activation=` code is NOT the key.
+- Not yet verified live: the weekly publishing pattern of the daily series. The first live call must be made with the real key from Render or the owner's machine, and this file updated with what came back.
 
 ## What this means for the product
 

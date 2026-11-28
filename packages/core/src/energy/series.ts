@@ -81,8 +81,12 @@ export function summarizeSeries(rows: readonly unknown[], now: Date): EnergySumm
   };
 }
 
-/** EIA publishes business days with a lag, so "stale" means older than this many days. */
-export const ENERGY_STALE_AFTER_DAYS = 5;
+/**
+ * EIA publishes its daily spot prices with a delay of several days (measured 2026-11-28: the
+ * newest Brent price was dated 24 Nov, with a holiday in between), so "stale" means older than
+ * this many days, not older than a few days.
+ */
+export const ENERGY_STALE_AFTER_DAYS = 10;
 
 export const isEnergyDataStale = (summary: EnergySummary): boolean =>
   summary.dataAgeDays > ENERGY_STALE_AFTER_DAYS;

@@ -215,7 +215,7 @@ export function energyFreshness(
     return {
       tone: 'warn',
       title: 'The newest price is old',
-      text: `EIA's latest published price is for ${formatDay(e.summary.latest.date)} (${e.summary.dataAgeDays} days ago).`,
+      text: `EIA's latest published price is for ${formatDay(e.summary.latest.date)} (${e.summary.dataAgeDays} days ago). EIA normally publishes with a delay of a few days, so this is longer than usual.`,
     };
   }
   return null;

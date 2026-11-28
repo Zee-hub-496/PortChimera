@@ -77,3 +77,18 @@ test('small weekly move is FLAT', () => {
   );
   assert.equal(s?.weeklyTrend, 'FLAT');
 });
+
+test('a price a few days old is normal for EIA and is not flagged, a price over ten days old is', () => {
+  const week = summarizeSeries(
+    [{ date: '2026-11-24', value: 91.8 }],
+    new Date('2026-11-30T12:00:00Z'),
+  );
+  assert.equal(week?.dataAgeDays, 6);
+  assert.equal(week ? isEnergyDataStale(week) : null, false);
+  const old = summarizeSeries(
+    [{ date: '2026-11-24', value: 91.8 }],
+    new Date('2026-12-05T12:00:00Z'),
+  );
+  assert.equal(old?.dataAgeDays, 11);
+  assert.equal(old ? isEnergyDataStale(old) : null, true);
+});
