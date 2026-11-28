@@ -23,3 +23,8 @@ supabase/.branches/
 
 # real customer documents must never be committed; only synthetic ones go in fixtures/
 uploads/
+
+# Playwright reports and traces
+playwright-report/
+test-results/
+blob-report/

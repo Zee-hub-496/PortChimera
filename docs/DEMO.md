@@ -1,4 +1,53 @@
-# Demo video script (2:45)
+# Demo video script, PortChimera 2.0 (target 2:50, hard limit 3:00)
+
+Use only the live app, **synthetic data**, and real results. Never show a password, a key, the Render or Supabase dashboards, or your real email. If any 2.0 feature is not reliable at the 2.0 freeze (Dec 2 evening), record the **fallback script at the end of this file** (the original app) instead. A working submission always beats an unfinished feature.
+
+The video must be public on YouTube and under three minutes. Check the official rules page for the exact limit before recording; the sandbox that wrote this could not read it.
+
+## Why the data must be synthetic
+
+The Copilot sends a summary of the shipment, including approved document values such as company names and weights, to Google's Gemini API on its free tier. Google's terms say humans may read free-tier prompts. So the demo uses only the synthetic PDFs in `fixtures/documents/` (`demo-invoice.pdf`, `demo-packing-list.pdf`, `demo-certificate-of-origin.pdf`), a throwaway demo account, and generic questions. Port, lane, time, cost and risk figures are illustrative and labelled so in the app.
+
+## Before you record (30 minutes, the day before)
+
+1. **Deployment ready.** 2.0 merged to `main`, Render `NODE_VERSION` set to `22.18.0` or newer, `EIA_API_KEY` set on Render (optional, only for Energy Watch), Vercel deployed. Open https://portchimera.onrender.com/api/health and wait for "ok".
+2. **Fresh news.** On your machine run `npm run snapshot:news`, check `apps/api/data/news-snapshot.json` looks like real shipping news, commit and push it so the deployed API has a recent snapshot. Say honestly in the video that the list is found by a news search and may be a saved copy.
+3. **Demo account.** Create a new account with a throwaway email. Do not use a real company or person.
+4. **Demo shipments.** In the demo account create:
+   - `DEMO-001`: Rotterdam to Karachi. Upload the three synthetic PDFs, read each with AI, approve all three, run the cross-check (one High finding: gross weight 500 kg vs 650 kg). Leave the finding open for the video.
+   - A second empty shipment is not needed.
+5. **Warm everything.** Open World Monitor once (starts the news refresh), Shipment Exposure for `DEMO-001`, and ask the Copilot one question so Gemini is warm. Then clear the Copilot conversation with the bin button.
+6. **Dry run** the whole script with a stopwatch. Browser zoom 100 percent, light theme, other tabs and notifications closed. Tabs ready: the live app, the GitHub repository, and its `.kiro` folder.
+7. **Quota.** The Copilot spends free Gemini quota. Do not rehearse more than twice.
+
+## Script
+
+| Time         | Screen                                                                                          | What you do                                                                                                                                                                                                 | What you say (short)                                                                                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00 to 0:20 | Landing page, then the dashboard                                                                | Scroll slowly once, then sign in to the demo account.                                                                                                                                                       | "Ships carry three documents that often disagree, and the sea they cross keeps changing. PortChimera joins AI, fixed rules and route search, and keeps a person in charge."                                                                                 |
+| 0:20 to 0:55 | Shipments, `DEMO-001`, Documents tab, Cross-check tab                                           | Open the invoice review, point at one value and its "Found in document" quote. Open Cross-check and point at the High finding: gross weight 500 kg against 650 kg.                                          | "Gemini reads each document and shows the quote behind every value. A person approves. Then plain rules with no AI compare them and find the planted difference: 500 against 650 kilograms. That is a possible inconsistency, not a verdict."               |
+| 0:55 to 1:30 | World Monitor                                                                                   | Show the list and the freshness note. Pick the region "Gulf of Aden and Somali coast". Point at "Media report, not confirmed", the source link and the published time. Point at the Official sources panel. | "Real shipping reports found by a news search. Each shows where it came from and whether it is official. A media report is never called confirmed, and I do not claim this is real time. UKMTO and MARAD are linked because they offer no feed."            |
+| 1:30 to 2:00 | Shipment Exposure for `DEMO-001`, then the Route tab with "What if?"                            | Show the "Regional match" card: how it connects, what is verified, what is uncertain. Press "Open crisis simulator", close Port Said in "What if?", show the new route around Africa and the extra days.    | "The check is geographic and rule-based: this report is in a sea the route crosses, but it does not name a passage the route uses, so it is only a regional match. If I choose to test a closure, A star plans again. Nothing changes unless I decide."     |
+| 2:00 to 2:30 | The `DEMO-001` page with Chimera Copilot open                                                   | Ask "Does this event affect my shipment?". Point at a clickable source number. Then type "Approve my documents" and show the refusal. Point at the privacy note.                                            | "The Copilot only reads and explains, using a small summary of this shipment. Its links come from the server, not from the model. It cannot approve, change or clear anything. And I use synthetic data because the free AI tier may be reviewed."          |
+| 2:30 to 2:50 | GitHub: repository page, `.kiro/specs`, `.kiro/steering`, `docs/V2_PLAN.md`; then the dashboard | Scroll the architecture diagram in the README. End on one clean screen.                                                                                                                                     | "AI suggests, rules verify, a human approves, A star adapts. Built with Kiro from specs, steering and a written plan that carried context between sessions. I checked the real services myself, and the logs say what was and was not verified. Thank you." |
+
+Energy Watch is optional in the video. Show it for five seconds only if `EIA_API_KEY` is set and the page shows a real price. Never show it saying "not set up" without explaining.
+
+## If something goes wrong while recording
+
+- The API is slow on the first click: wait, cut that part in editing.
+- The news list is a saved snapshot: that is the honest state. Say "this is a saved copy of real reports; the app refreshes it from the news search".
+- The Copilot is busy or fails: stop, wait a minute, retry once. If it still fails, skip it and say nothing false about it.
+- The AI misreads a value: correct it on screen and say "this is why a person approves".
+- A closure has no alternative route: say so, then pick another port.
+
+## After recording
+
+Upload to YouTube as Public or Unlisted. Open the link in a private window to confirm it plays with sound. Put the link in the Devpost form and in `docs/DEVPOST_DRAFT.md`. Do not claim features that the video did not show.
+
+---
+
+# Fallback script: the original app (2:45)
 
 Use only the live app, the synthetic PDFs in `fixtures/documents/`, and real results. Use a dedicated demo account. Never show a password, a key or a Supabase page with keys. Check the official rules page for the maximum video length before you record (the 2025 contest asked for under 3 minutes; the 2026 limit has not been confirmed).
 

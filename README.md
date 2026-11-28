@@ -4,6 +4,8 @@ Customs document checking and crisis-aware sea routing, built with Kiro for **Ki
 
 **AI suggests. Deterministic rules verify. Humans approve. A\* adapts.**
 
+**Version 2.0 (branch `feat/portchimera-2.0`, not merged to `main` yet)** adds a _Maritime Intelligence_ section: shipping news from a public news search, Brent oil prices from the U.S. EIA, a rule-based check of whether reported events touch a shipment's route, and a read-only AI assistant (Chimera Copilot). The original app is saved unchanged as branch `backup/portchimera-pre-v2` and tag `pre-v2-2026-11-28` (see `docs/BASELINE_BEFORE_V2.md`). Plan and progress: `docs/V2_PLAN.md`.
+
 ## The problem
 
 A shipment travels with an invoice, a packing list and a certificate of origin. They are written by different people and often disagree: a weight that differs by 150 kg, a country spelled two ways, a total that leaves out freight. Someone has to find those differences by reading three documents side by side, and then decide what to do when a port closes and the planned route is no longer usable.
@@ -19,6 +21,7 @@ Three kinds of technology that normally live apart are stitched into one workflo
 1. **AI (Gemini)** reads the documents. Its output is only a suggestion, shown next to the quote it came from, and a person approves it.
 2. **Deterministic code** compares the approved values and decides what is a possible inconsistency. The same inputs always give the same result. No AI is used in the comparison.
 3. **A\* search** picks the fastest, cheapest or lowest-risk route over a graph of ports and lanes, and plans again when a port or lane is closed.
+4. **Outside reports (2.0)** are matched to a shipment's route by geometry and fixed rules. An AI assistant may explain the result, but it cannot change anything.
 
 ## Try it
 
@@ -38,15 +41,21 @@ Three kinds of technology that normally live apart are stitched into one workflo
 
 ## What works
 
-| Area                     | What it does                                                                                                                                                                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Accounts and shipments   | Supabase sign-in. Each user sees only their own data (Row Level Security plus ownership checks in the API).                                                                                                                       |
-| Documents and AI reading | Upload PDF, JPEG or PNG (5 MB). Gemini extracts fields. Evidence quote per value. A person edits and approves.                                                                                                                    |
-| Cross-check              | Compares weights, values, parties, goods, dates and countries. Handles country aliases, `1.234` vs `1,234`, split product lines, and invoice freight and tax. A warning shows when approvals changed after the last run.          |
-| Routing and crisis       | A\* over 20 seeded ports and 30 two-way lanes (60 directed edges), with fastest, cheapest and lowest-risk objectives. Closing a port or lane re-plans the route. Scenarios are saved per user.                                    |
-| Crisis monitor           | A page that checks every saved crisis (a closed port or lane you set up) against all your shipments and shows which are affected, the new route, and the extra time, cost and risk. Says so plainly when no shipment is affected. |
-| Alerts, Documents, Map   | Lists across all shipments with search, filters and pagination. A global map of ports and chokepoints.                                                                                                                            |
-| Audit log                | Each state-changing action writes an entry that the user cannot edit or delete.                                                                                                                                                   |
+| Area                     | What it does                                                                                                                                                                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Accounts and shipments   | Supabase sign-in. Each user sees only their own data (Row Level Security plus ownership checks in the API).                                                                                                                                                                                            |
+| Documents and AI reading | Upload PDF, JPEG or PNG (5 MB). Gemini extracts fields. Evidence quote per value. A person edits and approves.                                                                                                                                                                                         |
+| Cross-check              | Compares weights, values, parties, goods, dates and countries. Handles country aliases, `1.234` vs `1,234`, split product lines, and invoice freight and tax. A warning shows when approvals changed after the last run.                                                                               |
+| Routing and crisis       | A\* over 20 seeded ports and 30 two-way lanes (60 directed edges), with fastest, cheapest and lowest-risk objectives. Closing a port or lane re-plans the route. Scenarios are saved per user.                                                                                                         |
+| Crisis monitor           | A page that checks every saved crisis (a closed port or lane you set up) against all your shipments and shows which are affected, the new route, and the extra time, cost and risk. Says so plainly when no shipment is affected.                                                                      |
+| Alerts, Documents, Map   | Lists across all shipments with search, filters and pagination. A global map of ports and chokepoints.                                                                                                                                                                                                 |
+| Audit log                | Each state-changing action writes an entry that the user cannot edit or delete.                                                                                                                                                                                                                        |
+| World Monitor (2.0)      | Shipping-related news found through GDELT, sorted into eight categories, with source type ("media report, not confirmed" unless the link is on an official domain), search, filters, paging, and a note on how old the data is. UKMTO, MARAD and IMO are shown as links only.                          |
+| Energy Watch (2.0)       | Brent crude spot price, daily and weekly change and a price chart from the U.S. EIA. Needs a free `EIA_API_KEY`; without it the page says so and shows no numbers. Not a freight rate or an insurance cost.                                                                                            |
+| Shipment Exposure (2.0)  | Compares recent reports with a shipment's fastest route (hand-drawn sea lanes, passages and ports). States: no known exposure, regional match, route exposure, official closure on the route. A what-if button runs the crisis simulator for official closures and port disruptions and saves nothing. |
+| Chimera Copilot (2.0)    | A floating, read-only assistant (Gemini) that answers from a small summary of the user's own shipment, approved document values, findings, news and oil price. It cannot approve, change or clear anything. Links come from the server, not the model.                                                 |
+
+**Evidence for 2.0 (owner-run on Windows, 2026-11-28, local app, not the deployed one):** 977 of 977 Node tests passed, ESLint reported 0 errors, the web build succeeded, and the pages and the Copilot were opened and answered with real GDELT-based data and the real Gemini model (screenshots shared in the session). The final `npm run typecheck` result after the last fix was not reported. Playwright browser tests are written but have not been run. See `docs/E2E_CHECKLIST.md`.
 
 **Evidence (dates and who ran it are in `docs/DAILY_PROGRESS.md` and `docs/AUDIT_2026-11-28.md`):** GitHub Actions runs the secret scan, lint, format check, all tests and the web build on every pull request, and is green on `main`. The author ran the app checklist locally with real Supabase and Gemini (tag `v0.1.0-rc1`, per-step results were not written down). On 2026-11-28 the deployed API passed a 5-check smoke test, and ten database security checks passed on the real project. The checklist run against the deployed app, and HTTP-level security tests, are not recorded yet.
 
@@ -59,9 +68,13 @@ Browser (React, Vite, Tailwind, Leaflet)         https://port-chimera.vercel.app
 Express API (zod validation, rate limits)         https://portchimera.onrender.com
    |  acts AS the signed-in user, so Row Level Security applies
    +--> Supabase Postgres (RLS), Auth, private Storage bucket
-   +--> Gemini REST API (document reading only)
-   +--> packages/core: A*, disruption overlay, cross-check, status rules (pure JS, no framework)
+   +--> Gemini REST API (document reading, and the read-only Copilot)
+   +--> GDELT news search and U.S. EIA prices (read through the API, cached, never from the browser)
+   +--> packages/core: A*, disruption overlay, cross-check, status rules (JS) and the 2.0 intelligence
+        logic (event classification, exposure, energy maths) in TypeScript
 ```
+
+New code is TypeScript (`.ts`, `.tsx`) and runs on Node 22.18 or newer without a build step; older JavaScript files are migrated step by step. `npm run typecheck` runs the compiler over core, API and web.
 
 The AI never writes to the database directly and never decides anything. Its raw output is stored separately from what the person approved.
 
@@ -72,6 +85,7 @@ The AI never writes to the database directly and never decides anything. Its raw
 - A database trigger stops signed-in users from changing `shipments.status` directly. The API writes status with a service-role key that lives only in the host's environment settings and is used for that one write.
 - The audit log has no update or delete policy for users.
 - Document text is treated as data: AI output is schema-checked, and each value needs evidence that contains it. A fixture with a prompt-injection sentence is in the tests.
+- The Copilot is read-only by construction (no database writes in its code, tested), checks that a shipment belongs to the signed-in user before anything is loaded, sends the model only a small summary (never files, evidence quotes or unapproved documents), treats news and document text as data, and removes any web address the model writes.
 - CORS allows one origin. A secret scanner runs in CI. No keys are in the repository or the browser code.
 
 ## Known gaps
@@ -82,9 +96,13 @@ Read these before trusting the project with anything real.
 - **No customs, HS-code or duty module.** It is specified in `.kiro/specs/03-customs-classification` and was left out of scope.
 - **AI reads can be wrong.** Gemini misread net weights on the demo invoice once. The review step exists for this. A unit change by the AI (0.45 tonnes written as 450 kg) is flagged as unsupported on purpose.
 - **The free hosting sleeps.** The API sleeps when idle and a free Supabase project can pause. A keep-alive monitor is described in `docs/DEPLOYMENT.md`; it is an owner setup step and is not confirmed to be running.
+- **News is a news search, not monitoring.** GDELT answered in 12 to 15 seconds and refused many requests when tested, so the API answers from its cache or a saved snapshot (`apps/api/data/news-snapshot.json`) and refreshes in the background. The page always shows how old the data is and says when it is a saved snapshot. A daily GitHub job to refresh the snapshot is written but cannot run before the merge to `main`. UKMTO and MARAD have no feed, so they are links only.
+- **Exposure is geographic and rule-based.** A report that names a place on the route is not proof of delay. Only an official source with closure wording on a place the route uses is shown as a closure. The sea lanes are hand-drawn and illustrative.
+- **The Copilot uses Google's free Gemini tier**, where prompts may be read by Google reviewers. Use synthetic data only. Answer quality on real questions has not been measured, and its behaviour against a live prompt-injection attempt was not tested.
+- Free-tier hosting needs Node 22.18 or newer on Render (`NODE_VERSION`) before 2.0 can be merged, and `EIA_API_KEY` set there for Energy Watch. Neither was confirmed on the deployed service at the time of writing.
 - Document delete exists in the API only (`DELETE /api/documents/:id`), with no button in the web app. Replacing a document is not built.
 - A console error from Leaflet (`reading 'save'`) appeared in some sessions. It has no visible effect and is not explained.
-- Accessibility (Lighthouse), bundle size and a Playwright pass were not measured.
+- Accessibility (Lighthouse) and bundle size were not measured (the main web chunk is about 860 kB, above Vite's 500 kB warning; the 2.0 pages load as separate small files). The Playwright smoke tests in `e2e/` were not run.
 
 ## Limitations that will stay true
 
@@ -94,7 +112,7 @@ Read these before trusting the project with anything real.
 
 ## Run it
 
-Requires Node 22 or newer, a Supabase project and a Google AI Studio key.
+Requires Node 22.18 or newer (the 2.0 code is TypeScript that Node runs directly), a Supabase project and a Google AI Studio key. Optional: a free EIA key for Energy Watch.
 
 ```bash
 npm ci
@@ -111,16 +129,19 @@ npm run dev:api     # http://localhost:4000
 npm run dev:web     # http://localhost:5173
 ```
 
-Other commands: `npm test`, `npm run lint`, `npm run format:check`, `npm run scan:secrets`, and `node scripts/smoke-test.mjs <api-url> <web-url>` for a deployed copy. Never commit `.env` files; keys belong in untracked `.env` files and in host dashboards.
+Optional: set `EIA_API_KEY` in `apps/api/.env` to enable Energy Watch (free key from https://www.eia.gov/opendata/). Refresh the saved news snapshot with `npm run snapshot:news` (can take minutes; commit the file it writes). Check how GDELT answers from your machine with `npm run probe:gdelt`.
+
+Other commands: `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run scan:secrets`, `npm run e2e` (Playwright, see `e2e/README.md`), and `node scripts/smoke-test.mjs <api-url> <web-url>` for a deployed copy. Never commit `.env` files; keys belong in untracked `.env` files and in host dashboards.
 
 ## Repository layout
 
 ```
 apps/web         React, Vite, Tailwind, Leaflet
-apps/api         Express API (zod validation, Supabase client, Gemini REST provider)
-packages/core    Framework-free logic: routing, disruption overlay, cross-check, status
+apps/api         Express API (zod validation, Supabase client, Gemini REST provider); 2.0 modules in modules/intelligence and modules/assistant
+packages/core    Framework-free logic: routing, disruption overlay, cross-check, status; 2.0 TypeScript in geo, intelligence, energy, exposure
+e2e/             Playwright smoke tests (written, not run yet)
 supabase/        SQL migrations, seed data, security check script
-fixtures/        Synthetic documents only
+fixtures/        Synthetic documents only (use only these with the Copilot and the demo)
 docs/            Setup, deployment, API notes, security test, audit, E2E checklist, Kiro usage, demo script
 .kiro/           Specs and steering files used to build this with Kiro
 ```
@@ -132,6 +153,7 @@ docs/            Setup, deployment, API notes, security test, audit, E2E checkli
 - **A day-by-day plan and a progress log** (`docs/PORTCHIMERA_EXECUTION_PLAYBOOK.md`, `docs/DAILY_PROGRESS.md`) that carried context between sessions and record what was not verified.
 - **Tests that must be able to fail:** engines were broken on purpose to confirm the tests notice (for example a heuristic that overestimates made 5 tests fail).
 - Kiro was used both as Kiro Web (sandbox sessions that wrote the code) and as the Kiro IDE on the author's machine (cloned from the same GitHub repository, used to run the app and the tests locally and to push and pull).
+- **2.0 (2026-11-28):** one long Kiro Web session built the Maritime Intelligence module from a written plan (`docs/V2_PLAN.md`) that doubles as the handoff to the next session. The sandbox had no npm access, so the owner ran installs, tests, lint, build and the real services on Windows and pasted the results back; the plan and `docs/E2E_CHECKLIST.md` record which result is whose.
 - Kiro Web's sandbox could not install packages or reach Gemini and Supabase, so real runs were done on the author's machine and in CI. Details, including what was not used (hooks, custom agents, MCP): `docs/KIRO_USAGE.md`.
 
 ## License

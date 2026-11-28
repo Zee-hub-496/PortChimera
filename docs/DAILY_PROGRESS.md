@@ -6,7 +6,18 @@ Plan reference: `docs/PORTCHIMERA_EXECUTION_PLAYBOOK.md`.
 
 ## Current state (start here; update this block at the end of every session)
 
-**As of 2026-11-28, `main` at `c2095c8` (PR #49 merged).** Phase: **submission**. The Kiroween deadline is Dec 4, 2026, 2:00 PM PT; aim to submit by Dec 3 evening.
+**PortChimera 2.0: first long session finished on 2026-11-28. Read `docs/V2_PLAN.md`, section "START HERE", before anything else.** It has the phase table, the owner tasks in order, the agent tasks for the next session and the rules that cost time.
+
+- **Where the code is.** Branch `feat/portchimera-2.0` (pushed, not merged). `main` is at `b38f37c`, unchanged. The original app is saved as branch `backup/portchimera-pre-v2` and tag `pre-v2-2026-11-28` (`docs/BASELINE_BEFORE_V2.md`).
+- **What it adds.** TypeScript for new code with `npm run typecheck`; World Monitor (news from GDELT with a saved snapshot, cache and background refresh); Energy Watch (EIA Brent, needs `EIA_API_KEY`); Shipment Exposure (rule-based route versus news, what-if button); Chimera Copilot (read-only Gemini assistant); a daily GitHub job to refresh the snapshot; Playwright tests (written, not run).
+- **Evidence.** Owner-run on Windows, local app: 977 of 977 tests, lint 0 errors, build OK, the three new areas worked with real data and the real Gemini model (`docs/E2E_CHECKLIST.md`, section 2.0). NOT verified: a clean `npm run typecheck` after the last fix, Playwright, anything on the deployed site, Energy Watch with a real key, the citation fix `8f50cf5`, HTTP-level isolation of the new routes.
+- **Before the merge.** Render `NODE_VERSION` must be `22.18.0` or newer, because `apps/api/src/app.js` imports `.ts` files. CI on the branch must be green. The owner merges.
+- **Deadline and fallback.** Dec 4, 2026, 2:00 PM PT; aim to submit by Dec 3 evening. 2.0 feature freeze: Dec 2 evening. If any part of the demo path is unreliable then, record the original-app script (`docs/DEMO.md`, fallback section) and do not merge 2.0. Never trade a working submission for an unfinished feature.
+- **Data rule.** Only synthetic data in demos and tests: the free Gemini tier may be read by Google (`docs/AI_NOTES.md`).
+
+The text below this block ("As of ... `main` at ...") describes the original app's submission state and is still true for `main`.
+
+**As of 2026-11-28, `main` at `b38f37c` (PR #50 merged), the original app.** Phase: **submission**. The Kiroween deadline is Dec 4, 2026, 2:00 PM PT; aim to submit by Dec 3 evening.
 
 **Scope rule.** Feature freeze since 2026-11-25. The owner approved three exceptions: the UI restyle (PRs #37, #40), the impact sentence in the crisis summary (#45) and the Crisis monitor page (#49). From here on do only bug fixes, documentation and submission work, unless the owner approves something else. Do not start the customs or HS-code module.
 
@@ -50,9 +61,10 @@ Plan reference: `docs/PORTCHIMERA_EXECUTION_PLAYBOOK.md`.
 
 **What a new session should do first**
 
-1. Read `README.md`, this block, `docs/AUDIT_2026-11-28.md`, `docs/E2E_CHECKLIST.md`, `.kiro/steering/09-kiroween-execution.md` and `10-project-state.md`.
-2. Ask the owner for the results of the owner-only tasks above, record them here and in the checklist, and fix any failure first (a failing demo path is P0).
-3. On Dec 3: confirm CI is green on `main`, tag `v1.0.0`, publish a GitHub Release (notes: what works, known gaps, links), update the README evidence paragraph, and help the owner finish the Devpost form.
+1. Read `docs/V2_PLAN.md` ("START HERE"), this block, `docs/E2E_CHECKLIST.md`, `.kiro/steering/09-kiroween-execution.md` and `10-project-state.md`.
+2. Check the branch (`git branch --show-current` must be `feat/portchimera-2.0`) and the backup (`git ls-remote origin refs/heads/backup/portchimera-pre-v2 'refs/tags/pre-v2-2026-11-28^{}'` shows `b38f37c`).
+3. Ask the owner for the results of the owner tasks in "START HERE" and record them with the date. Fix any failure first.
+4. On Dec 3: confirm CI is green on `main`, tag `v1.0.0`, publish a GitHub Release (what works, known gaps, links), update the README evidence paragraph, and help the owner finish the Devpost form.
 
 **Working notes that cost time before**
 
@@ -106,6 +118,49 @@ The live list is in "Current state" at the top. Items closed so far:
 1. ~~Day 6 database security, owner steps.~~ Key set on Render, migration `0004` applied, SQL checks 0 to 9 PASS (2026-11-28). The HTTP-level checks remain open.
 2. ~~Render (API deployment).~~ Done 2026-11-28: https://portchimera.onrender.com, deployed by hand as a Web Service, no card needed. Vercel `VITE_API_URL` points to it; Supabase Site URL and Redirect URL are `https://port-chimera.vercel.app`.
 3. Day 6 leftovers: document replace (optional), a delete button in the web app. Still open, optional.
+
+## Day 9: 2026-11-28, PortChimera 2.0 (Kiro Web, one long session)
+
+### Completed
+
+- Saved the original app (backup branch and tag, verified on the remote) and wrote `docs/BASELINE_BEFORE_V2.md`.
+- TypeScript foundation: `tsconfig.base.json`, per-workspace configs, `scripts/typecheck.mjs`, CI step, `.ts` test globs.
+- Core logic in TypeScript: geography and chokepoints, sea lanes (copied to core), event classification, source class, de-duplication, GDELT and EIA parsers, energy maths, exposure engine, route geometry.
+- API: `modules/intelligence` (news, energy, exposure, simulate) with provider HTTP helper, 15-minute cache, background refresh, saved snapshot, failure cooldown; `modules/assistant` (Copilot). Routes mounted behind sign-in and rate limits.
+- Web: World Monitor, Energy Watch, Shipment Exposure, Chimera Copilot, navigation group, typed UI wrapper.
+- Tooling: `npm run probe:gdelt`, `npm run snapshot:news`, daily snapshot workflow, Playwright tests (not run).
+- Docs: sources (`docs/INTELLIGENCE_SOURCES.md`), AI notes with the free-tier privacy terms, README, Kiro usage, E2E checklist, demo script.
+
+### Pull requests
+
+- None opened yet. Work is on the branch `feat/portchimera-2.0`. The owner merges after the checks.
+
+### Files changed
+
+- New: `packages/core/src/{geo,intelligence,energy,exposure}/`, `apps/api/src/modules/{intelligence,assistant}/`, `apps/web/src/{pages,components,lib}` files for the new pages, `e2e/`, `playwright.config.ts`, `scripts/{typecheck,probe-gdelt,snapshot-news}.mjs`, `apps/api/data/news-snapshot.json`, `.github/workflows/news-snapshot.yml`, docs.
+- Changed (additive): `package.json`, `packages/core/package.json` (subpath export `./v2`), `apps/api/src/{app,protectedRoutes}.js`, `apps/api/src/config/env.js`, `render.yaml`, `apps/web/src/{App.jsx,layouts/AppLayout.jsx,lib/breadcrumbs.js,lib/search.js}`, CI workflow, steering files.
+
+### Tests performed
+
+- Owner, Windows, local: `npm test` 977 of 977 pass; `npm run lint` 0 errors; `npm run build -w @portchimera/web` OK; `npm run typecheck` caught one error that was fixed in `e6f3b9c`; clean re-run not reported.
+- Agent sandbox: 637 of 637 runnable Node tests; strict `tsc` over every file that does not need express, zod or React types.
+- Two deliberate breaks (Copilot ownership check, link removal) were caught by the matching tests.
+- NOT run: Playwright, anything on the deployed site, live EIA, the daily workflow, HTTP-level isolation of the new routes.
+
+### Unresolved bugs
+
+- GDELT is slow and often refuses requests; live refresh was not seen succeeding (the snapshot covers it).
+- The Copilot's citation fix (`8f50cf5`) was not re-checked by the owner.
+
+### Blockers
+
+- Render `NODE_VERSION` (22.18 or newer) and, optionally, `EIA_API_KEY` must be set by the owner. Merge is blocked until the Node version is set.
+
+### Next session's starting point
+
+- "START HERE" in `docs/V2_PLAN.md`.
+
+---
 
 ## Crisis monitor page: 2026-11-28
 

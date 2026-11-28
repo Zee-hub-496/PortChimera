@@ -8,6 +8,7 @@
 - **Steering:** ten files in `.kiro/steering/` set product wording rules, the architecture and dependency rule for `packages/core`, security, API, database, AI and testing conventions. The sprint files `09-kiroween-execution.md` (execution rules) and `10-project-state.md` (where things run, current configuration names, lessons) carry the handoff between sessions.
 - **Context between sessions:** `docs/PORTCHIMERA_EXECUTION_PLAYBOOK.md` (the plan) and `docs/DAILY_PROGRESS.md` (what actually happened and what was not verified). Each session started by reading the log and ended by updating it.
 - **Verification:** engines were broken on purpose to prove the tests can fail (mutation checks). Kiro's sandbox could not install packages or reach Gemini, Supabase or the live site, so everything real was run on the owner's Windows machine, in GitHub Actions, or in the Supabase SQL Editor, and the log says which.
+- **2.0 session (2026-11-28):** Kiro Web built the Maritime Intelligence module (news, energy, shipment exposure, read-only Copilot) on a feature branch, working from a written plan (`docs/V2_PLAN.md`) that records phases, decisions, results and the next steps, so a new session can continue. See the last section of this file.
 - **Not used:** hooks (no `.kiro/hooks`), custom agents (no `.kiro/agents`), and MCP servers in the project. The "Hooks, agents, MCP" section below is kept for that reason.
 - **Status of older entries:** many entries below end with "Not verified". Those lines describe the state at the time. Later results (real Supabase and Gemini runs, the deployed smoke test, the database security checks) are recorded in `docs/DAILY_PROGRESS.md` and `docs/AUDIT_2026-11-28.md`.
 
@@ -201,3 +202,31 @@ made between 1 and 12 tests fail.
 - **Day 7, Alerts and Documents pages.** They were placeholders that only listed shipments. Now they list all findings and documents with search, filters and pagination, backed by two read-only endpoints.
 
 **Not verified by Kiro.** The browser rendering of most pages, Lighthouse, real Supabase isolation checks, and anything on a deployed server. Those are tracked in `docs/DAILY_PROGRESS.md` and `docs/E2E_CHECKLIST.md`.
+
+## 2026-11-28: PortChimera 2.0 (Kiro Web, one long session)
+
+**What was asked.** The owner gave a master directive: keep the working app, save it first, then add TypeScript for new code, a Maritime Intelligence section (World Monitor, Energy Watch, Shipment Exposure) and a read-only Copilot, in phases, with evidence for every claim. The owner later delegated every open decision ("do them, I don't select") and asked that nothing Supabase, Render or Vercel depend on be renamed.
+
+**What Kiro did, in order.**
+
+1. **Saved the original first.** Checked Git state (clean), created and pushed `backup/portchimera-pre-v2` and the tag `pre-v2-2026-11-28`, confirmed both on the remote, then branched `feat/portchimera-2.0`. Recorded commands, SHAs and restore steps in `docs/BASELINE_BEFORE_V2.md`.
+2. **Wrote the plan as the handoff.** `docs/V2_PLAN.md` holds phases, tiers, the decisions taken, the owner-only commands, a session log and the next steps. It was updated after every step. The steering files (`.kiro/steering/09`, `10`) were edited so the 2.0 scope is exempt from the earlier feature freeze and no later session misses it.
+3. **Built pure logic in TypeScript first** (`packages/core`): event classification, source class from the URL host, de-duplication, geography, energy maths, the exposure engine. These need no network, so Kiro could test them in its sandbox.
+4. **Built the API and web layers** on top (`modules/intelligence`, `modules/assistant`, three pages, the Copilot widget), then wired them behind the existing sign-in.
+5. **Used web search** (the sandbox could not call the services) to find that UKMTO and MARAD have no feed, how GDELT and EIA are queried, GDELT's rate rule, and Google's free-tier data terms. Findings and their limits are in `docs/INTELLIGENCE_SOURCES.md` and `docs/AI_NOTES.md`.
+
+**What Kiro could not do.** The sandbox allowed no npm installs and no calls to GDELT, EIA, Gemini, Supabase, Render, Vercel or a browser. The owner ran installs, `npm test`, `npm run typecheck`, `npm run lint`, the web build, the dev servers and the real services, and pasted the results. Every "PASS" in the docs is either a Kiro-sandbox result (said so) or an owner result (said so).
+
+**Problems found by running things, not by reading code.**
+
+- The owner's probe showed GDELT answers in 12 to 15 seconds and refuses many requests. The first design (wait for GDELT in front of the user) was replaced with: answer at once from a cache or a saved real snapshot and refresh in the background.
+- Strict type checking on the owner's machine found errors Kiro's earlier checks missed (a callback type in `useAsync`). It was fixed before it reached CI.
+- The owner's Copilot screenshot showed the model grouped citations as `[S1, S2]`, which the server did not parse, so sources were missing. Fixed and tested.
+- A "simulation changes nothing" test first compared two empty objects and proved nothing. It was rewritten to assert that the snapshot contains data and that every table and write log is unchanged.
+- Several scripted edits silently did nothing because Prettier had reformatted the text they searched for. Later edits assert that the search text exists.
+
+**Checks that had to be able to fail.** Kiro deliberately broke the Copilot's ownership check and its link removal and confirmed that exactly the matching tests failed, then restored them. A planted type error was shown to fail `npm run typecheck` (also on the owner's machine with TypeScript 7).
+
+**What was not verified.** The Playwright suite in `e2e/` was never run. The daily news workflow cannot run before the merge to `main`. Render's Node version and `EIA_API_KEY` were not confirmed. The Copilot's resistance to live prompt injection and its answer quality were not measured. The deployed app was not checked after these changes.
+
+**Kiro features not used.** Hooks, custom agents, MCP servers, Powers and sub-agents were not used in this session. Specs from the earlier sprint were not extended for 2.0: the plan file and the tests carried the requirements instead.
