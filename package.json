@@ -24,7 +24,8 @@
     "demo:routes": "node scripts/demo-routes.mjs",
     "typecheck": "node scripts/typecheck.mjs",
     "probe:gdelt": "node scripts/probe-gdelt.mjs",
-    "snapshot:news": "node scripts/snapshot-news.mjs"
+    "snapshot:news": "node scripts/snapshot-news.mjs",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

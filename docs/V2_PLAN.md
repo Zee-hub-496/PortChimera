@@ -1,8 +1,57 @@
 # PortChimera 2.0 plan and progress
 
-This file is the handoff for the 2.0 work. A new session reads this file first, then the "Current state" block in `docs/DAILY_PROGRESS.md`. Update the status column and the log at the bottom at the end of every session. Only record what was actually run.
+This file is the handoff for the 2.0 work. A new session reads the "START HERE" section below first, then the "Current state" block in `docs/DAILY_PROGRESS.md`. Update the status column and the log at the bottom at the end of every session. Only record what was actually run.
 
 Status values: `TODO`, `IN PROGRESS`, `DONE`, `BLOCKED`, `DROPPED`. Test values: `PASS`, `FAIL`, `NOT TESTED`.
+
+## START HERE (state at the end of the first long session, 2026-11-28)
+
+**Branch:** `feat/portchimera-2.0` (pushed). `main` is still at `b38f37c` and untouched. Backup: branch `backup/portchimera-pre-v2`, tag `pre-v2-2026-11-28`.
+
+**Built and checked by the owner on Windows (local app, real Supabase and Gemini):** 977 of 977 Node tests, ESLint 0 errors, web build OK, World Monitor, Shipment Exposure and the Copilot opened and worked with real data (screenshots). Details: `docs/E2E_CHECKLIST.md`.
+
+| Phase                   | State                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 Safety checkpoint     | DONE                                                                                                                                                                                                  |
+| 1 TypeScript foundation | DONE. A clean `npm run typecheck` after the last fix (`e6f3b9c`) has NOT been reported by the owner                                                                                                   |
+| 2 Design system         | PARTLY: navigation group, lazy pages, typed UI wrapper, reduced-motion fade. NOT done: shadcn/Radix, TanStack, responsive checks at all widths, screenshots, bundle work (main chunk 860 kB)          |
+| 3 World Monitor         | DONE and seen working with the saved snapshot. Live GDELT refresh not seen succeeding                                                                                                                 |
+| 4 Shipment Exposure     | DONE and seen working. Exposure card on the shipment overview page is NOT built                                                                                                                       |
+| 5 Energy Watch          | Code DONE. NEVER run with a real key (`EIA_API_KEY` not set). The live EIA response shape is unverified                                                                                               |
+| 6 Copilot               | DONE and seen answering with real Gemini. Citation fix `8f50cf5` not re-checked by the owner                                                                                                          |
+| 7 Testing               | Unit and service tests DONE. Playwright written in `e2e/`, NEVER run. HTTP-level isolation checks NOT run                                                                                             |
+| 8 Release               | Docs updated in this commit (README, KIRO_USAGE, E2E_CHECKLIST, DAILY_PROGRESS, DEMO). NOT done: `docs/DEVPOST_DRAFT.md`, `docs/DEPLOYMENT.md` (new env var, Node version), deploy, merge, tag, video |
+
+### Owner tasks, in this order (the agent cannot do these)
+
+1. `git pull --no-edit`, then run `npm run typecheck`, `npm test`, `npm run lint`, `npm run build -w @portchimera/web` and report the results (a clean typecheck is the missing one).
+2. Render: set `NODE_VERSION` to `22.18.0` (Environment tab) and confirm `https://portchimera.onrender.com/api/health` still says `ok`. **Required before merging**, because `apps/api/src/app.js` imports `.ts` files.
+3. Free EIA key (https://www.eia.gov/opendata/), set `EIA_API_KEY` in Render only. Optional; without it Energy Watch says "not set up".
+4. Check GitHub Actions on `feat/portchimera-2.0` is green (CI now runs typecheck too).
+5. Install and run the browser tests (`e2e/README.md`), report the pass or skip counts.
+6. Open the pull request `feat/portchimera-2.0` into `main` (the agent may open it with `gh api`), review it, merge it yourself.
+7. After the deploy: run `docs/E2E_CHECKLIST.md` rows N1 to N20 on https://port-chimera.vercel.app and write PASS, FAIL or NOT TESTED with the date.
+8. Run the new snapshot workflow once from the Actions tab (it exists on `main` only after the merge). Run `npm run snapshot:news` locally on Dec 3 as well.
+9. Synthetic demo data and the video: follow `docs/DEMO.md`.
+
+### Agent tasks for the next session
+
+1. Read this file, `docs/DAILY_PROGRESS.md` (current state), `docs/E2E_CHECKLIST.md` and `.kiro/steering/10-project-state.md`.
+2. Ask for the owner results from tasks 1, 2, 3 and 5 above. Fix anything that failed first (a failing demo path is P0).
+3. Update `docs/DEPLOYMENT.md` (Node 22.18 or newer, `EIA_API_KEY`, the snapshot workflow, `/api/assistant`) and `docs/DEVPOST_DRAFT.md` (2.0 description, honest limits, the Kiro usage text).
+4. Optional, in this order, only if the owner asks: the exposure card on the shipment overview page; Lighthouse accessibility and 360, 390, 768, 1366 and 1920 px checks with screenshots; code-split the main bundle; an open-weight provider evaluation (not started, not needed for the demo).
+5. At the 2.0 freeze (Dec 2 evening): if anything in the demo path is unreliable, tell the owner to record the fallback script (the original app) and not merge 2.0.
+6. Dec 3: tag `v1.0.0`, GitHub release notes (what works, known gaps), update the README evidence paragraph with the final results.
+
+### Rules that cost time before
+
+- The agent's sandbox has NO npm access and cannot reach GDELT, EIA, Gemini, Supabase, Render, Vercel or a browser. Only pure logic and fake-service tests can run there. Never mark anything PASS that the owner did not run.
+- Scripted text replacements silently do nothing when Prettier has reformatted the text; always assert that the search text exists, and re-read the file after editing.
+- The sandbox's temporary files do not survive between commands: create any temporary tsconfig in the same command that uses it, and remove `node_modules/@portchimera` before committing.
+- GDELT is slow (12 to 15 seconds) and refuses requests more often than one per 5 seconds: never make a user wait for it, and never add more requests.
+- Free-tier Gemini prompts can be read by Google: only synthetic data in demos and tests.
+- Do not rename anything Supabase, Render or Vercel depend on (repo name, package names, directories, environment variable names, URLs, build and start commands).
+- Owner uses PowerShell on Windows at `D:\KIRO\PortChimera`. Explain in plain numbered steps, give commands in separate blocks, never ask for a key in chat.
 
 ## Ground rules (from the master directive and `09-kiroween-execution.md`)
 
@@ -192,11 +241,7 @@ No database migration is planned for 2.0. News and market data are cached in API
 
 ## What the next session does first
 
-1. Read this file, then `docs/BASELINE_BEFORE_V2.md` and the "Current state" block in `docs/DAILY_PROGRESS.md`.
-2. Run `git branch --show-current`; it must print `feat/portchimera-2.0`. Run `git ls-remote origin refs/heads/backup/portchimera-pre-v2 'refs/tags/pre-v2-2026-11-28^{}'`; both must show `b38f37c`.
-3. Run `get_sandbox_info`. If the network mode is not `OPEN_INTERNET`, plan for the owner to run installs and checks (D1).
-4. Ask the owner for D1 to D8. Do not install anything or start Phase 1 until D1 to D3 are answered.
-5. Work the lowest-numbered `TODO` in the highest tier. One phase per branch commit series; update the status cells here before ending the session.
+See "START HERE" at the top of this file. In short: read it, ask the owner for the results of the owner tasks, fix failures, then do the agent tasks listed there.
 
 ## Session log
 
@@ -215,3 +260,4 @@ No database migration is planned for 2.0. News and market data are cached in API
 | 2026-11-28 (11) | owner + agent | Owner opened Shipment Exposure (Singapore to Karachi): works, "No known exposure", compared with 18 saved reports, snapshot warning shown. Owner asked for daily news updates. Agent added `.github/workflows/news-snapshot.yml` (daily 05:30 UTC and manual; fetches GDELT, commits the snapshot only if it changed; fails and keeps the old file if GDELT gives nothing) and documented the three ways news stays current. NOT TESTED: scheduled workflows run only from the default branch, so it starts after the merge to `main`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | see Git log |
 | 2026-11-28 (12) | owner + agent | Owner ran the full set on Windows: 946 of 946 tests, lint 0 errors, build OK; typecheck flagged one error in `useAsync.ts` (fixed, `e6f3b9c`); API typecheck (handlers, router, Zod) passed. Agent built Chimera Copilot (Phase 6): `modules/assistant/` (Gemini text provider, context builder, prompt rules, service, schemas, handlers, router), `GET /api/assistant/status`, `POST /api/assistant/chat`, shared services so the Copilot reuses the news cache, `AssistantChatResponse` contract, web widget (`CopilotWidget.tsx`, lazy loaded, floating button, desktop panel, full-screen on phones, suggested questions, sources, clear, retry, session history, Escape closes, reduced motion respected), privacy notice for the free Gemini tier (verified in Google's terms), `docs/AI_NOTES.md` section. 23 server tests and 8 web tests pass here; two deliberate breaks (ownership check, link removal) were caught. NOT RUN: the widget in a browser and the real Gemini call.                                                                                | see Git log |
 | 2026-11-28 (13) | owner + agent | Owner ran the Copilot against the real Gemini model: it answered "Summarize recent maritime incidents" from the saved snapshot, said the reports are media reports that are not confirmed and that the data is a stale snapshot. Tests 977 of 977, lint 0 errors, build OK, Copilot chunk 13 kB. Bug seen in the screenshot: the model wrote grouped citations `[S1, S2, S3]`, the server only understood `[S1]`, so "No sources were cited" showed. Fix: `normalizeCitations` expands groups into separate markers before sources are matched (7 cases tested, plus two service tests), the rules now ask for one marker per bracket and plain dates. 637 runnable tests pass here.                                                                                                                                                                                                                                                                                                                                                                                       | see Git log |
+| 2026-11-28 (14) | agent         | Release docs and handoff: Playwright smoke tests (`playwright.config.ts`, `e2e/`, not run, no new dependency added yet), README, `docs/KIRO_USAGE.md`, `docs/E2E_CHECKLIST.md` (2.0 table with honest results), `docs/DEMO.md` (2.0 script, synthetic-data steps, original script kept as fallback), this file's START HERE section, `docs/DAILY_PROGRESS.md` and steering updated so a new session can continue.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | see Git log |

@@ -77,3 +77,17 @@ Expect five PASS lines. It needs no secrets.
 ## Client IP and rate limits
 
 The API sets `trust proxy` to `TRUST_PROXY_HOPS` (default 1). Render puts its proxy in front of the service, so one hop is assumed. This is not confirmed against Render's documentation (the docs site could not be fetched on Day 2). To verify after deploy, call `/api/health` 130 times from your machine, then from a phone on mobile data. Only the first client should get 429. If both are limited, or one client can dodge the limit by sending its own `X-Forwarded-For`, change `TRUST_PROXY_HOPS` in Render (try 2, since Render may sit behind Cloudflare).
+
+## 2.0 additions (do these BEFORE merging `feat/portchimera-2.0` into `main`)
+
+No database migration is needed for 2.0. Nothing is renamed: service names, URLs and existing environment variable names stay the same.
+
+1. **Node version on Render (required).** The API now imports TypeScript files, which Node runs directly from version 22.18. In the Render dashboard open the API service, then **Environment**, and set `NODE_VERSION` to `22.18.0` (it is probably `22` now). Render restarts the service. Open https://portchimera.onrender.com/api/health and wait for `"status":"ok"` (the first answer can take about a minute). If the service does not start, set `NODE_VERSION` back to what it was and tell the next session; do not merge.
+2. **EIA key (optional).** Register for a free key at https://www.eia.gov/opendata/ and add it in Render as `EIA_API_KEY`. Never put it in Vercel or in any file. Without it Energy Watch says it is not set up and shows no prices.
+3. **Gemini.** No change. The Copilot uses the same `GEMINI_API_KEY` and `GEMINI_MODEL`. Check that the model name still exists in your AI Studio account; Google retires model names (the 2.5 family is rerouted from 2026-12-01).
+4. **Auto-deploy.** In Render, check that the service deploys on every commit to `main`. If it does not, use **Manual Deploy** after the merge.
+5. **The saved news snapshot** lives in the repository (`apps/api/data/news-snapshot.json`), so the deployed API shows it as soon as it starts. A daily GitHub job refreshes it and commits to `main`, which redeploys the API once a day. Before the demo run `npm run snapshot:news` yourself, then commit and push the file.
+6. **GitHub Actions.** The CI workflow runs the typecheck, tests and build on every pull request. Wait for it to be green before merging.
+7. **After the merge** run the smoke test again (`node scripts/smoke-test.mjs <api-url> <web-url>`), then `docs/E2E_CHECKLIST.md` rows N1 to N20 on the deployed site.
+
+Rate limits added for 2.0: 30 requests a minute per client IP for `/api/intelligence`, 10 a minute for `/api/assistant`, on top of the general limit.
