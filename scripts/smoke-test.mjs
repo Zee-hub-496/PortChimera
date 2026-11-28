@@ -26,6 +26,26 @@ const checks = [
     },
   ],
   [
+    'API runs the 2.0 code: health reports Node 22.18 or newer and the 2.0 route groups',
+    async () => {
+      const body = await (await get('/api/health')).json();
+      const [major, minor] = String(body?.data?.node ?? '')
+        .replace(/^v/, '')
+        .split('.')
+        .map(Number);
+      const nodeOk = major > 22 || (major === 22 && minor >= 18);
+      return (
+        nodeOk &&
+        body?.data?.routes?.intelligence === true &&
+        body?.data?.routes?.assistant === true
+      );
+    },
+  ],
+  [
+    'GET /api/intelligence/news without a token returns 401 (the route exists and is protected)',
+    async () => (await get('/api/intelligence/news')).status === 401,
+  ],
+  [
     'unknown route returns 404 NOT_FOUND envelope',
     async () => {
       const res = await get('/api/does-not-exist');
