@@ -109,6 +109,12 @@ export function PAGE_ITEMS(isSignedIn) {
       keywords: ['news', 'maritime', 'incidents', 'piracy', 'red sea', 'intelligence'],
     },
     {
+      id: 'page:shipment-exposure',
+      label: 'Shipment Exposure',
+      to: '/intelligence/exposure',
+      keywords: ['route risk', 'news', 'impact', 'chokepoint', 'intelligence'],
+    },
+    {
       id: 'page:energy-watch',
       label: 'Energy Watch',
       to: '/intelligence/energy',

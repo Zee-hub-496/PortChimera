@@ -3,7 +3,10 @@ import {
   RELEVANCE_LEVELS,
   classifySource,
   cleanText,
+  hasClosureLanguage,
+  matchGeography,
   normalizeUrl,
+  scoreRelevance,
 } from '@portchimera/core/v2';
 import type { DisruptionEvent } from '@portchimera/core/v2';
 import type { NewsSnapshot } from './newsService.ts';
@@ -83,23 +86,28 @@ export function loadNewsSnapshot(text: string): NewsSnapshot | null {
       malformed += 1;
       continue;
     }
+    // Places, relevance and closure wording are recomputed from the headline, so the file never
+    // depends on the version of the place list that was current when it was saved.
+    const headline = cleanText(e.headline);
+    const geo = matchGeography(headline);
+    const category = e.category as DisruptionEvent['category'];
     events.push({
       id: e.id,
-      headline: cleanText(e.headline),
+      headline,
       source: cleanText(e.source, 100),
       url: e.url,
       publishedAt: e.publishedAt,
       retrievedAt: e.retrievedAt,
-      region: e.region,
-      regionIds,
-      category: e.category as DisruptionEvent['category'],
+      region: geo.regionName,
+      regionIds: geo.regionIds,
+      category,
       summary: '',
       sourceClass: classifySource(e.url, 'aggregator'),
-      relevance: e.relevance as DisruptionEvent['relevance'],
-      location,
-      chokepointIds,
+      relevance: scoreRelevance(category, geo, portCodes),
+      location: geo.location,
+      chokepointIds: geo.chokepointIds,
       portCodes,
-      closureLanguage: e.closureLanguage,
+      closureLanguage: hasClosureLanguage(headline),
     });
   }
   if (events.length === 0) return null;

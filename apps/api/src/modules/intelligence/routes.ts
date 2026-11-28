@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { Router } from 'express';
+import * as core from '@portchimera/core';
 import rateLimit from 'express-rate-limit';
 import { AppError } from '../../middleware/errorHandler.js';
 import { makeParser } from '../shipments/schemas.js';
@@ -10,7 +11,9 @@ import { loadNewsSnapshot } from './snapshot.ts';
 import type { NewsService, NewsSnapshot } from './newsService.ts';
 import type { EnergyService } from './energyService.ts';
 import type { FetchLike } from './providerHttp.ts';
-import { newsQuerySchema } from './schemas.ts';
+import { createExposureService } from './exposureService.ts';
+import type { ExposureService } from './exposureService.ts';
+import { newsQuerySchema, shipmentIdSchema, simulateExposureSchema } from './schemas.ts';
 
 export interface IntelligenceRouterOptions {
   env: { EIA_API_KEY?: string | undefined };
@@ -18,6 +21,7 @@ export interface IntelligenceRouterOptions {
   /** Tests inject fakes; production builds the real services. */
   news?: NewsService;
   energy?: EnergyService;
+  exposure?: ExposureService;
   fetchImpl?: FetchLike;
   rateLimitMax?: number;
   /** Saved news shown when the live search is slow. Undefined: read apps/api/data/news-snapshot.json. */
@@ -42,21 +46,27 @@ export function intelligenceRouter({
   logger = console,
   news,
   energy,
+  exposure,
   fetchImpl,
   rateLimitMax = 30,
   snapshot,
 }: IntelligenceRouterOptions) {
   const doFetch: FetchLike = fetchImpl ?? ((url, init) => fetch(url, init));
+  const newsService =
+    news ??
+    createNewsService({
+      fetchImpl: doFetch,
+      logger,
+      snapshot: snapshot === undefined ? readSnapshotFile(logger) : snapshot,
+    });
   const h = intelligenceHandlers({
-    news:
-      news ??
-      createNewsService({
-        fetchImpl: doFetch,
-        logger,
-        snapshot: snapshot === undefined ? readSnapshotFile(logger) : snapshot,
-      }),
+    news: newsService,
     energy: energy ?? createEnergyService({ apiKey: env.EIA_API_KEY, fetchImpl: doFetch, logger }),
     parseNewsQuery: makeParser(newsQuerySchema, AppError),
+    exposure:
+      exposure ?? createExposureService({ news: newsService, engine: core as never, logger }),
+    parseShipmentId: makeParser(shipmentIdSchema, AppError),
+    parseSimulate: makeParser(simulateExposureSchema, AppError),
   });
   const router = Router();
   // These routes can trigger calls to free external APIs, so they get a stricter limit than /api.
@@ -71,5 +81,7 @@ export function intelligenceRouter({
   );
   router.get('/news', h.news);
   router.get('/energy', h.energy);
+  router.get('/exposure/:shipmentId', h.exposure);
+  router.post('/exposure/:shipmentId/simulate', h.simulate);
   return router;
 }

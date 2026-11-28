@@ -26,6 +26,7 @@ import { Skeleton } from './components/ui.jsx';
 // Maritime Intelligence pages are TypeScript and load only when opened.
 const WorldMonitor = lazy(() => import('./pages/WorldMonitor.tsx'));
 const EnergyWatch = lazy(() => import('./pages/EnergyWatch.tsx'));
+const ShipmentExposure = lazy(() => import('./pages/ShipmentExposure.tsx'));
 
 function PageFallback() {
   return (
@@ -48,6 +49,7 @@ const TITLES = [
   ['/crisis', 'Crisis monitor'],
   ['/intelligence/world-monitor', 'World Monitor'],
   ['/intelligence/energy', 'Energy Watch'],
+  ['/intelligence/exposure', 'Shipment Exposure'],
   ['/settings', 'Settings'],
 ];
 
@@ -122,6 +124,14 @@ export default function App() {
                 element={
                   <Suspense fallback={<PageFallback />}>
                     <EnergyWatch />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/intelligence/exposure"
+                element={
+                  <Suspense fallback={<PageFallback />}>
+                    <ShipmentExposure />
                   </Suspense>
                 }
               />

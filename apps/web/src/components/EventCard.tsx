@@ -28,15 +28,14 @@ export default function EventCard({ event }: { event: DisruptionEvent }) {
         {event.closureLanguage && <Badge tone="warn">Mentions a closure</Badge>}
       </div>
       <h3 className="mt-2 text-base font-semibold leading-snug text-fg">
-        <a
-          href={event.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-start gap-1 hover:underline"
-        >
-          <span>{event.headline}</span>
-          <ExternalLink size={14} aria-hidden="true" className="mt-1 shrink-0 text-muted" />
-          <span className="sr-only">(opens the original article in a new tab)</span>
+        <a href={event.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+          {event.headline}
+          <ExternalLink
+            size={14}
+            aria-hidden="true"
+            className="ml-1 inline-block align-[-2px] text-muted"
+          />
+          <span className="sr-only"> (opens the original article in a new tab)</span>
         </a>
       </h3>
       <p className="mt-1 text-sm text-muted">

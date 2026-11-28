@@ -13,6 +13,7 @@ const PAGE_LABELS = Object.freeze({
 const INTELLIGENCE_LABELS = Object.freeze({
   'world-monitor': 'World Monitor',
   energy: 'Energy Watch',
+  exposure: 'Shipment Exposure',
 });
 
 const TAB_LABELS = Object.freeze({

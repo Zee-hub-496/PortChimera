@@ -11,6 +11,7 @@ import {
   Fuel,
   Menu,
   Radar,
+  Route as RouteIcon,
   ChevronsLeft,
   ChevronsRight,
   Search,
@@ -42,6 +43,7 @@ const NAV_ITEMS = [
 const INTELLIGENCE_ITEMS = [
   { to: '/intelligence/world-monitor', label: 'World Monitor', Icon: Radar },
   { to: '/intelligence/energy', label: 'Energy Watch', Icon: Fuel },
+  { to: '/intelligence/exposure', label: 'Shipment Exposure', Icon: RouteIcon },
 ];
 
 const FOOTER_ITEMS = [{ to: '/settings', label: 'Settings', Icon: Settings }];

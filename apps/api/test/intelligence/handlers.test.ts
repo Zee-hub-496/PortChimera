@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { intelligenceHandlers } from '../../src/modules/intelligence/handlers.ts';
-import { newsQuerySchema } from '../../src/modules/intelligence/schemas.ts';
+import {
+  newsQuerySchema,
+  shipmentIdSchema,
+  simulateExposureSchema,
+} from '../../src/modules/intelligence/schemas.ts';
+import type { ExposureService } from '../../src/modules/intelligence/exposureService.ts';
 import { intelligenceRouter } from '../../src/modules/intelligence/routes.ts';
 import { AppError } from '../../src/middleware/errorHandler.js';
 import { makeParser } from '../../src/modules/shipments/schemas.js';
@@ -27,6 +32,18 @@ const GOOD = gdeltPayload([
   ['Dockworkers strike at Rotterdam port', 'https://news.example.com/b'],
 ]);
 
+const calls: Array<{ kind: string; args: unknown[] }> = [];
+const fakeExposure: ExposureService = {
+  getExposure: async (...args) => {
+    calls.push({ kind: 'get', args });
+    return { shipment: { id: args[2] } } as never;
+  },
+  simulate: async (...args) => {
+    calls.push({ kind: 'simulate', args });
+    return { saved: false } as never;
+  },
+};
+
 function handlers(opts: { news?: NewsService; energy?: EnergyService } = {}) {
   const f = fakeFetch(() => reply(200, GOOD));
   const news =
@@ -42,7 +59,14 @@ function handlers(opts: { news?: NewsService; energy?: EnergyService } = {}) {
       throw new ProviderError('NETWORK', 'x');
     },
   };
-  return intelligenceHandlers({ news, energy, parseNewsQuery: parse });
+  return intelligenceHandlers({
+    news,
+    energy,
+    parseNewsQuery: parse,
+    exposure: fakeExposure,
+    parseShipmentId: makeParser(shipmentIdSchema, AppError),
+    parseSimulate: makeParser(simulateExposureSchema, AppError),
+  });
 }
 
 test('query schema: defaults, coercion and limits', () => {
@@ -138,7 +162,7 @@ test('GET energy passes the service result through, and a provider failure is a 
   );
 });
 
-test('the router exposes exactly /news and /energy, behind its own rate limit', () => {
+test('the router exposes exactly the news, energy and exposure routes, behind its own rate limit', () => {
   const router = intelligenceRouter({
     env: {},
     logger: console as Console,
@@ -151,5 +175,61 @@ test('the router exposes exactly /news and /energy, behind its own rate limit', 
   ).stack
     .filter((l) => l.route)
     .map((l) => `${Object.keys(l.route!.methods)[0]} ${l.route!.path}`);
-  assert.deepEqual(routes.sort(), ['get /energy', 'get /news']);
+  assert.deepEqual(routes.sort(), [
+    'get /energy',
+    'get /exposure/:shipmentId',
+    'get /news',
+    'post /exposure/:shipmentId/simulate',
+  ]);
+});
+
+const UUID = '6f1c1b0e-7a58-4a52-9b9a-0f3f3a1c2d3e';
+
+test('GET exposure passes the signed-in user and the shipment id to the service', async () => {
+  calls.length = 0;
+  const db = { tag: 'db' };
+  const r = res();
+  await handlers().exposure(
+    { query: {}, params: { shipmentId: UUID }, db, auth: { userId: 'user-1' } },
+    r,
+  );
+  assert.deepEqual(calls[0]?.args, [db, 'user-1', UUID]);
+  assert.equal((r.body as { data: { shipment: { id: string } } }).data.shipment.id, UUID);
+});
+
+test('GET exposure rejects a bad id with 422 and a missing sign-in with 401, before any lookup', async () => {
+  calls.length = 0;
+  await assert.rejects(
+    handlers().exposure(
+      { query: {}, params: { shipmentId: 'nope' }, auth: { userId: 'u' } },
+      res(),
+    ),
+    (e: unknown) => e instanceof AppError && e.status === 422,
+  );
+  await assert.rejects(
+    handlers().exposure({ query: {}, params: { shipmentId: UUID } }, res()),
+    (e: unknown) => e instanceof AppError && e.status === 401,
+  );
+  assert.equal(calls.length, 0);
+});
+
+test('POST simulate needs a valid event id and rejects extra fields', async () => {
+  calls.length = 0;
+  const base = { query: {}, params: { shipmentId: UUID }, auth: { userId: 'user-1' }, db: {} };
+  await handlers().simulate({ ...base, body: { eventId: 'c3c352ed' } }, res());
+  assert.deepEqual(calls[0]?.args.slice(1), ['user-1', UUID, 'c3c352ed']);
+  for (const body of [
+    {},
+    { eventId: 'ZZZ' },
+    { eventId: 'c3c352ed', userId: 'x' },
+    { eventId: 'C3C352ED' },
+    null,
+  ]) {
+    await assert.rejects(
+      handlers().simulate({ ...base, body }, res()),
+      (e: unknown) => e instanceof AppError && e.status === 422,
+      JSON.stringify(body),
+    );
+  }
+  assert.equal(calls.length, 1);
 });

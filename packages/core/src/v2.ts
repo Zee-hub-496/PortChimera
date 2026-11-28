@@ -58,7 +58,21 @@ export type { ParsedEvents } from './intelligence/gdelt.ts';
 export { EIA_SERIES, buildEiaUrl, parseEiaRows } from './energy/eia.ts';
 export type {
   EnergyPayload,
+  ExposureNewsInfo,
+  ExposureResponse,
+  ExposureSimulationResponse,
   NewsMeta,
   NewsPageResponse,
   OfficialLink,
+  PortRef,
+  SimulatedRoute,
 } from './intelligence/contracts.ts';
+export {
+  LANE_STEP_KM,
+  SEA_LANES,
+  hasSeaLane,
+  seaLanePath,
+  seaLaneWaypoints,
+} from './geo/seaLanes.ts';
+export { buildRouteInput } from './exposure/routeInput.ts';
+export type { PortPoint } from './exposure/routeInput.ts';

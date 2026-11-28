@@ -21,15 +21,23 @@ export const REGIONS: readonly Region[] = Object.freeze([
   {
     id: 'red-sea',
     name: 'Red Sea',
-    aliases: [
-      'red sea',
-      'bab el mandeb',
-      'bab al mandab',
-      'bab-el-mandeb',
-      'gulf of aden',
-      'houthi',
-    ],
+    aliases: ['red sea', 'bab el mandeb', 'bab al mandab', 'bab-el-mandeb', 'houthi'],
     box: [32, 11, 45, 30],
+    chokepointIds: ['bab-el-mandeb'],
+  },
+  {
+    id: 'gulf-of-aden',
+    name: 'Gulf of Aden and Somali coast',
+    aliases: [
+      'gulf of aden',
+      'somali coast',
+      'somali waters',
+      'somalia',
+      'horn of africa',
+      'yemen',
+      'socotra',
+    ],
+    box: [43, 0, 60, 16],
     chokepointIds: ['bab-el-mandeb'],
   },
   {

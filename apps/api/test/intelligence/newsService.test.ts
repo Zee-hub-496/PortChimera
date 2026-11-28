@@ -432,3 +432,28 @@ test('snapshot file: damaged events are dropped, and a hand-edited source class 
   assert.equal(back.events[0]?.sourceClass, 'MEDIA_REPORT'); // news.example.com is not an official domain
   assert.doesNotMatch(back.events[0]?.headline ?? '', /[<>]/);
 });
+
+test('snapshot file: places and relevance are recomputed from the headline, not trusted from the file', async () => {
+  const snapshot = await savedSnapshot();
+  const parsed = JSON.parse(serializeSnapshot(snapshot));
+  const index = parsed.events.findIndex((x: { headline: string }) => /Hormuz/.test(x.headline));
+  assert.ok(index >= 0);
+  const url = parsed.events[index].url;
+  parsed.events[index] = {
+    ...parsed.events[index],
+    regionIds: ['black-sea'],
+    region: 'Black Sea',
+    chokepointIds: ['panama'],
+    relevance: 'LOW',
+    location: { lat: 1, lon: 1 },
+  };
+  const back = loadNewsSnapshot(JSON.stringify(parsed));
+  assert.ok(back);
+  const e = back.events.find((x) => x.url === url);
+  assert.ok(e);
+  assert.deepEqual(e.chokepointIds, ['hormuz']);
+  assert.ok(e.regionIds.includes('persian-gulf'));
+  assert.ok(!e.regionIds.includes('black-sea'));
+  assert.equal(e.relevance, 'HIGH');
+  assert.deepEqual(e.location, { lat: 26.5, lon: 56.5 });
+});

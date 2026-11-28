@@ -20,3 +20,11 @@ export const newsQuerySchema = z
   .strict();
 
 export type NewsQuery = z.infer<typeof newsQuerySchema>;
+
+/** Path parameter :shipmentId. */
+export const shipmentIdSchema = z.string().uuid();
+
+/** Body of POST /api/intelligence/exposure/:shipmentId/simulate. The id comes from the exposure list. */
+export const simulateExposureSchema = z
+  .object({ eventId: z.string().regex(/^[0-9a-f]{8}$/, 'Not a valid event id') })
+  .strict();

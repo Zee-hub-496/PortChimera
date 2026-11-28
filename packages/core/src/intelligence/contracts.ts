@@ -2,6 +2,7 @@
 // them, so both import these types from here. Types only: nothing here runs.
 
 import type { EnergySummary } from '../energy/series.ts';
+import type { ExposureAssessment, SuggestedEffect } from '../exposure/assess.ts';
 import type { DisruptionEvent, OilMarketRecord } from './types.ts';
 
 export interface OfficialLink {
@@ -56,4 +57,69 @@ export interface EnergyPayload {
   readonly dataStale: boolean;
   readonly lastError: string | null;
   readonly note: string;
+}
+
+export interface PortRef {
+  readonly code: string;
+  readonly name: string;
+}
+
+export interface ExposureNewsInfo {
+  /** False when no news could be loaded at all, so nothing was compared. */
+  readonly available: boolean;
+  readonly fetchedAt: string | null;
+  readonly ageSeconds: number | null;
+  readonly stale: boolean;
+  readonly fromSnapshot: boolean;
+  readonly lastError: string | null;
+}
+
+/** Response of GET /api/intelligence/exposure/:shipmentId. Read only: it changes nothing. */
+export interface ExposureResponse {
+  readonly shipment: {
+    readonly id: string;
+    readonly shipmentNumber: string;
+    readonly origin: PortRef | null;
+    readonly destination: PortRef | null;
+  };
+  readonly route: {
+    readonly status: 'found' | 'no_route';
+    readonly objective: 'fastest';
+    readonly path: readonly PortRef[];
+    readonly dataLabel: string | null;
+  };
+  /** Null when the shipment has no route to compare. */
+  readonly assessment: ExposureAssessment | null;
+  readonly news: ExposureNewsInfo;
+  readonly eventsChecked: number;
+  /** Events the crisis simulator can model. The user still has to ask for the simulation. */
+  readonly simulatableEventIds: readonly string[];
+  readonly notice: string;
+}
+
+export interface SimulatedRoute {
+  readonly path: readonly string[];
+  readonly pathNames: readonly string[];
+  readonly totals: {
+    readonly transitDays: number;
+    readonly freightCostUsd: number;
+    readonly riskSum: number;
+    readonly riskMax: number;
+  };
+}
+
+/** Response of POST /api/intelligence/exposure/:shipmentId/simulate. Nothing is saved. */
+export interface ExposureSimulationResponse {
+  readonly shipmentId: string;
+  readonly eventId: string;
+  readonly headline: string;
+  readonly effects: readonly SuggestedEffect[];
+  readonly status: string;
+  readonly explanation: string;
+  readonly dataLabel: string | null;
+  readonly baseline: SimulatedRoute | null;
+  readonly disrupted: SimulatedRoute | null;
+  readonly added: { readonly days: number; readonly costUsd: number; readonly risk: number } | null;
+  readonly saved: false;
+  readonly notice: string;
 }

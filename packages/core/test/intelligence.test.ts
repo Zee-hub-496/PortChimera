@@ -121,3 +121,17 @@ test('scoreRelevance', () => {
   assert.equal(scoreRelevance('SANCTIONS', placed, []), 'MEDIUM');
   assert.equal(scoreRelevance('PIRACY', matchGeography('somewhere'), []), 'LOW');
 });
+
+test('the Somali coast and Yemen belong to the Gulf of Aden region, not to a chokepoint', () => {
+  for (const text of [
+    'Armed men hijack ship off Somali coast',
+    'Cargo Ship Hijacked Off Yemen Coast, UKMTO Reports',
+    'Pirates active in the Gulf of Aden',
+  ]) {
+    const g = matchGeography(text);
+    assert.deepEqual(g.regionIds, ['gulf-of-aden'], text);
+    assert.equal(g.regionName, 'Gulf of Aden and Somali coast');
+    assert.deepEqual(g.chokepointIds, []);
+    assert.equal(g.location, null);
+  }
+});

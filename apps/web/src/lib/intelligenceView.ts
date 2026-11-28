@@ -36,6 +36,7 @@ export const SOURCE_CLASS_TONES: Record<SourceClassId, Tone> = {
 export const REGION_OPTIONS = [
   { id: 'persian-gulf', label: 'Persian Gulf' },
   { id: 'red-sea', label: 'Red Sea' },
+  { id: 'gulf-of-aden', label: 'Gulf of Aden and Somali coast' },
   { id: 'suez', label: 'Suez Canal' },
   { id: 'mediterranean', label: 'Mediterranean' },
   { id: 'south-east-asia', label: 'Malacca and Singapore Straits' },

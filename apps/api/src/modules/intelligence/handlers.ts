@@ -3,6 +3,7 @@ import { ProviderError } from './providerHttp.ts';
 import { NEWS_TTL_MS, filterEvents } from './newsService.ts';
 import type { NewsService } from './newsService.ts';
 import type { EnergyService } from './energyService.ts';
+import type { ExposureService } from './exposureService.ts';
 import { OFFICIAL_SOURCE_LINKS } from './officialLinks.ts';
 import type { NewsQuery } from './schemas.ts';
 import type { NewsPageResponse } from '@portchimera/core/v2';
@@ -10,6 +11,10 @@ import type { NewsPageResponse } from '@portchimera/core/v2';
 // Minimal shapes so handlers can be tested without Express.
 interface Req {
   query: unknown;
+  params?: Record<string, string | undefined>;
+  body?: unknown;
+  db?: unknown;
+  auth?: { userId: string };
 }
 interface Res {
   json(body: unknown): unknown;
@@ -19,6 +24,9 @@ export interface IntelligenceHandlerDeps {
   news: NewsService;
   energy: EnergyService;
   parseNewsQuery: (input: unknown) => NewsQuery;
+  exposure: ExposureService;
+  parseShipmentId: (input: unknown) => string;
+  parseSimulate: (input: unknown) => { eventId: string };
 }
 
 /** A provider failure with nothing cached becomes a 503 the client can show, not a 500. */
@@ -33,7 +41,22 @@ function unavailable(err: unknown): never {
   throw err;
 }
 
-export function intelligenceHandlers({ news, energy, parseNewsQuery }: IntelligenceHandlerDeps) {
+/** requireAuth always sets req.auth on these routes. This is a second check, never skipped. */
+function requireUser(req: Req): string {
+  const id = req.auth?.userId;
+  if (typeof id !== 'string' || id === '')
+    throw new AppError(401, 'UNAUTHENTICATED', 'Sign in required');
+  return id;
+}
+
+export function intelligenceHandlers({
+  news,
+  energy,
+  parseNewsQuery,
+  exposure,
+  parseShipmentId,
+  parseSimulate,
+}: IntelligenceHandlerDeps) {
   return {
     /** GET /api/intelligence/news */
     async news(req: Req, res: Res) {
@@ -59,6 +82,21 @@ export function intelligenceHandlers({ news, energy, parseNewsQuery }: Intellige
         },
       };
       res.json({ data });
+    },
+
+    /** GET /api/intelligence/exposure/:shipmentId (read only) */
+    async exposure(req: Req, res: Res) {
+      const shipmentId = parseShipmentId(req.params?.shipmentId);
+      const userId = requireUser(req);
+      res.json({ data: await exposure.getExposure(req.db, userId, shipmentId) });
+    },
+
+    /** POST /api/intelligence/exposure/:shipmentId/simulate (what-if only, saves nothing) */
+    async simulate(req: Req, res: Res) {
+      const shipmentId = parseShipmentId(req.params?.shipmentId);
+      const { eventId } = parseSimulate(req.body);
+      const userId = requireUser(req);
+      res.json({ data: await exposure.simulate(req.db, userId, shipmentId, eventId) });
     },
 
     /** GET /api/intelligence/energy */
