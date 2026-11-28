@@ -43,6 +43,8 @@ const PAIRS = [
   ['danger', 'danger-soft'],
   ['info', 'info-soft'],
   ['success', 'surface'],
+  ['teal-text', 'surface'],
+  ['teal-text', 'canvas'],
   ['warn', 'surface'],
   ['danger', 'surface'],
 ];

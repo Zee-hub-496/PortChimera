@@ -3,9 +3,10 @@ export const STATUSES = Object.freeze(['available', 'coming soon']);
 
 export const NAV_LINKS = Object.freeze([
   { label: 'Platform', href: '/#platform' },
-  { label: 'Document AI', href: '/#document-ai' },
-  { label: 'Route Intelligence', href: '/#route-intelligence' },
+  { label: 'World Monitor', href: '/#world-monitor' },
+  { label: 'Energy Watch', href: '/#energy-watch' },
   { label: 'How It Works', href: '/#how-it-works' },
+  { label: 'Technology', href: '/#technology' },
 ]);
 
 export const CAPABILITIES = Object.freeze([
@@ -75,15 +76,16 @@ export const FOOTER_COLUMNS = Object.freeze([
     title: 'Product',
     links: [
       { label: 'Platform', href: '/#platform' },
-      { label: 'Document AI', href: '/#document-ai' },
-      { label: 'Route Intelligence', href: '/#route-intelligence' },
+      { label: 'Explore the demo', href: '/demo' },
+      { label: 'World Monitor', href: '/#world-monitor' },
+      { label: 'Route Intelligence', href: '/#crisis-routing' },
     ],
   },
   {
     title: 'Resources',
     links: [
       { label: 'How it works', href: '/#how-it-works' },
-      { label: 'Port network', href: '/#network' },
+      { label: 'Technology', href: '/#technology' },
     ],
   },
   {

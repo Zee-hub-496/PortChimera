@@ -12,7 +12,7 @@ import Crisis from './pages/Crisis.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import DocumentsHub from './pages/DocumentsHub.jsx';
 import GlobalMap from './pages/GlobalMap.jsx';
-import Landing from './pages/Landing.jsx';
+import Landing from './pages/Landing.tsx';
 import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Register from './pages/Register.jsx';
@@ -27,6 +27,7 @@ import { Skeleton } from './components/ui.jsx';
 const WorldMonitor = lazy(() => import('./pages/WorldMonitor.tsx'));
 const EnergyWatch = lazy(() => import('./pages/EnergyWatch.tsx'));
 const ShipmentExposure = lazy(() => import('./pages/ShipmentExposure.tsx'));
+const DemoPage = lazy(() => import('./features/demo/DemoPage.tsx'));
 
 function PageFallback() {
   return (
@@ -39,6 +40,7 @@ function PageFallback() {
 }
 
 const TITLES = [
+  ['/demo', 'Interactive demo'],
   ['/login', 'Log in'],
   ['/register', 'Create account'],
   ['/dashboard', 'Dashboard'],
@@ -94,6 +96,14 @@ export default function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Landing />} />
+            <Route
+              path="/demo"
+              element={
+                <Suspense fallback={<PageFallback />}>
+                  <DemoPage />
+                </Suspense>
+              }
+            />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>

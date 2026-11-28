@@ -58,13 +58,21 @@ export default function PublicLayout() {
   }, [location.pathname, location.hash]);
 
   const authButtons = session ? (
-    <LinkButton to="/dashboard" variant="primary">
-      Dashboard
-    </LinkButton>
+    <>
+      <LinkButton to="/demo" variant="ghost">
+        Explore Demo
+      </LinkButton>
+      <LinkButton to="/dashboard" variant="primary">
+        Dashboard
+      </LinkButton>
+    </>
   ) : (
     <>
+      <LinkButton to="/demo" variant="ghost">
+        Explore Demo
+      </LinkButton>
       <LinkButton to="/login" variant="ghost">
-        Log In
+        Sign In
       </LinkButton>
       <LinkButton to="/register" variant="primary">
         Get Started
