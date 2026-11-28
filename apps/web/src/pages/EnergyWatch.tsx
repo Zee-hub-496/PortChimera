@@ -1,4 +1,5 @@
 import { Fuel, RefreshCw } from 'lucide-react';
+import { useEffect } from 'react';
 import FadeIn from '../components/FadeIn.tsx';
 import PriceChart from '../components/PriceChart.tsx';
 import {
@@ -27,6 +28,12 @@ const loadEnergy = () => getEnergy();
 export default function EnergyWatch() {
   const { data, error, loading, reload } = useAsync(loadEnergy);
   const note = data ? energyFreshness(data) : null;
+
+  // Look again every 10 minutes while the page is open, so the price updates without a click.
+  useEffect(() => {
+    const timer = setInterval(() => reload(false), 10 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [reload]);
 
   return (
     <div>

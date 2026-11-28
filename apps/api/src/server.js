@@ -1,5 +1,6 @@
 import { loadEnv } from './config/env.js';
 import { createApp } from './app.js';
+import { startAutoRefresh } from './modules/intelligence/autoRefresh.ts';
 import { createAnonClient, createStatusWriterClient, createUserClient } from './config/supabase.js';
 import { setStatusWriter } from './modules/shipments/statusSync.js';
 import { makeSupabaseVerifier } from './middleware/supabaseVerifier.js';
@@ -31,3 +32,9 @@ const app = createApp(env, { auth });
 app.listen(env.PORT, () => {
   console.log(`PortChimera API listening on port ${env.PORT} (${env.NODE_ENV})`);
 });
+
+// Keep news and energy fresh on their own: one round now, then every few minutes.
+if (app.locals.intelligenceServices && env.NODE_ENV !== 'test') {
+  const { news, energy } = app.locals.intelligenceServices;
+  startAutoRefresh({ news, energy });
+}

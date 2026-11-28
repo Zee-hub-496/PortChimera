@@ -65,6 +65,12 @@ export default function WorldMonitor() {
     return () => clearTimeout(timer);
   }, [refreshing, data, reload]);
 
+  // Look again every 5 minutes while the page is open, so new items appear without a click.
+  useEffect(() => {
+    const timer = setInterval(() => reload(false), 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, [reload]);
+
   const filtered = Boolean(q || region || category || sourceClass);
   const fresh = data ? newsFreshness(data.meta) : null;
 
