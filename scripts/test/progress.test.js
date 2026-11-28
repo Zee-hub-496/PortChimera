@@ -110,20 +110,21 @@ describe('the real tracker', () => {
     );
   });
 
-  it('shows the same numbers in the tracker and the README as the checklist gives (run: node scripts/progress.mjs --write)', () => {
+  it('shows the numbers the checklist gives in the tracker (run: node scripts/progress.mjs --write)', () => {
     const expected = renderProgress(parseTracker(tracker));
-    for (const [name, text] of [
-      ['docs/TRACKER.md', tracker],
-      ['README.md', readme],
-    ]) {
-      const a = text.indexOf(START);
-      const b = text.indexOf(END);
-      assert.ok(a >= 0 && b > a, `${name} has the progress markers`);
-      assert.equal(
-        text.slice(a + START.length, b).trim(),
-        expected,
-        `${name} progress block is out of date`,
-      );
-    }
+    const a = tracker.indexOf(START);
+    const b = tracker.indexOf(END);
+    assert.ok(a >= 0 && b > a, 'docs/TRACKER.md has the progress markers');
+    assert.equal(
+      tracker.slice(a + START.length, b).trim(),
+      expected,
+      'the progress block in docs/TRACKER.md is out of date',
+    );
+  });
+
+  it('keeps progress numbers out of the README, which describes one product', () => {
+    assert.ok(!readme.includes(START), 'no progress block in the README');
+    assert.doesNotMatch(readme, /^#+ .*progress/im, 'no Progress heading in the README');
+    assert.doesNotMatch(readme, /\b\d+%/, 'no percentages in the README');
   });
 });

@@ -2,7 +2,7 @@
 //
 //   node scripts/progress.mjs           print the bars
 //   node scripts/progress.mjs --next    print the next item on the critical path
-//   node scripts/progress.mjs --write   update the progress block in docs/TRACKER.md and README.md
+//   node scripts/progress.mjs --write   update the progress block in docs/TRACKER.md (the only place it is shown)
 //
 // Item marks in the tracker:  [x] done   [~] partly done (counts half)   [ ] open
 //                             [-] dropped or deliberately not planned (left out of the percentage)
@@ -98,7 +98,7 @@ function main(argv) {
   const block = renderProgress(sections);
   if (!argv.includes('--write')) return console.log(block.replace(/^```text\n|\n```$/g, ''));
 
-  for (const file of ['../docs/TRACKER.md', '../README.md']) {
+  for (const file of ['../docs/TRACKER.md']) {
     const url = new URL(file, import.meta.url);
     const updated = replaceBlock(readFileSync(url, 'utf8'), block);
     if (updated === null) console.log(`Skipped ${file}: progress markers not found.`);
