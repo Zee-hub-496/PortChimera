@@ -6,9 +6,9 @@ inclusion: always
 
 Facts a new session needs. They change; the dated "Current state" block in `docs/DAILY_PROGRESS.md` is the source of truth, and this file must be updated with it. No secrets belong here.
 
-## PortChimera 2.0 (first session ended 2026-11-28)
+## PortChimera 2.0 (merged into `main` on 2026-11-28, pull request #51)
 
-Plan, phase table, owner tasks and next steps: `docs/V2_PLAN.md`, section "START HERE". The code is on `feat/portchimera-2.0`, pushed and not merged; `main` is the original app at `b38f37c`. Backup of the original: branch `backup/portchimera-pre-v2`, tag `pre-v2-2026-11-28`; never delete or move them. New code is TypeScript (Node 22.18 or newer runs it directly), so **Render needs `NODE_VERSION` 22.18.0 or newer before the merge**. `EIA_API_KEY` (optional, Render only) enables Energy Watch. The 2.0 scope is exempt from the old feature freeze; the 2.0 freeze is Dec 2 evening, with the original app as the fallback demo. The Copilot uses the free Gemini tier: only synthetic data in demos and tests. The agent sandbox has no npm and no network to the services; only the owner's runs count as PASS.
+The single list of work, in order, with progress bars: `docs/TRACKER.md`. A new session that hears "go to next" follows `11-next-command.md`. Plan, decisions and session log: `docs/V2_PLAN.md`. The original app is saved as branch `backup/portchimera-pre-v2` and tag `pre-v2-2026-11-28` (commit `b38f37c`); never delete or move them. New code is TypeScript, run directly by Node 22.18 or newer, so Render needs `NODE_VERSION` 22.18.0 or newer (owner reported setting it; the deploy result was not shown to the agent). `EIA_API_KEY` (Render only) enables Energy Watch; the live EIA response was verified with `npm run probe:eia`. The Copilot uses the free Gemini tier: only synthetic data in demos and tests. The 2.0 freeze is Dec 2 evening, with the original app's script as the fallback demo. The agent sandbox has no npm and no network to the services; only the owner's runs count as PASS.
 
 ## Where things run
 
