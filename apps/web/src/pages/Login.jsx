@@ -5,6 +5,10 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import PasswordField, { INPUT_CLASS } from '../components/PasswordField.jsx';
 import { Button } from '../components/ui.jsx';
 import AuthSplit from '../layouts/AuthSplit.jsx';
+
+// Shared public account for judges and the demo video. It holds only synthetic data. Anyone can
+// use it, so never put real data in it. See docs/DEMO.md.
+const JUDGE_ACCOUNT = { email: 'user@example.com', password: 'user1234' };
 import { supabase } from '../lib/supabase.js';
 
 export default function Login() {
@@ -76,6 +80,34 @@ export default function Login() {
           {busy ? 'Signing in...' : 'Log in'}
         </Button>
       </form>
+      <section
+        aria-labelledby="judge-account"
+        className="mt-6 rounded-xl border border-line bg-surface-2 p-4 text-sm"
+      >
+        <h2 id="judge-account" className="font-semibold text-fg">
+          For judges: test account
+        </h2>
+        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+          <dt className="text-muted">Email</dt>
+          <dd className="font-mono text-fg">{JUDGE_ACCOUNT.email}</dd>
+          <dt className="text-muted">Password</dt>
+          <dd className="font-mono text-fg">{JUDGE_ACCOUNT.password}</dd>
+        </dl>
+        <Button
+          variant="secondary"
+          className="mt-3"
+          onClick={() => {
+            setEmail(JUDGE_ACCOUNT.email);
+            setPassword(JUDGE_ACCOUNT.password);
+          }}
+        >
+          Fill in the test account
+        </Button>
+        <p className="mt-2 text-xs text-muted">
+          Shared account with synthetic data only. Please do not upload real documents. The first
+          sign-in can take up to a minute while the server wakes up.
+        </p>
+      </section>
     </AuthSplit>
   );
 }
