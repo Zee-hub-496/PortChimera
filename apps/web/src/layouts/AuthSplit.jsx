@@ -22,7 +22,7 @@ export default function AuthSplit({ title, subtitle, children, footer }) {
         <div className="bg-glow absolute inset-0" aria-hidden="true" />
         <div className="relative">
           <h2 className="max-w-md text-3xl font-semibold tracking-tight">
-            Trade documents, checked. Sea routes, compared.
+            Understand the disruption. Protect the shipment.
           </h2>
           <ul className="mt-8 max-w-md space-y-4">
             {VALUE_PROPS.map(({ Icon, text }) => (
