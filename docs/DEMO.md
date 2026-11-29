@@ -12,7 +12,7 @@ The Copilot sends a summary of the shipment, including approved document values 
 
 1. **Deployment ready.** 2.0 merged to `main`, Render `NODE_VERSION` set to `22.18.0` or newer, `EIA_API_KEY` set on Render (optional, only for Energy Watch), Vercel deployed. Open https://portchimera.onrender.com/api/health and wait for "ok".
 2. **Fresh news.** On your machine run `npm run snapshot:news`, check `apps/api/data/news-snapshot.json` looks like real shipping news, commit and push it so the deployed API has a recent snapshot. Say honestly in the video that the list is found by a news search and may be a saved copy.
-3. **Demo account.** Create a new account with a throwaway email. Do not use a real company or person.
+3. **Demo account.** The shared judge account `user@example.com` (password `user1234`, shown on the login page on purpose) is the video and judging account. Create it in Supabase (Authentication, Users, Add user, Auto Confirm). It is public: anyone can sign in, change its data or its password, and spend Gemini quota. Keep only synthetic data in it, check it the day before judging, and delete it after judging.
 4. **Demo shipments.** In the demo account create:
    - `DEMO-001`: Rotterdam to Karachi. Upload the three synthetic PDFs, read each with AI, approve all three, run the cross-check (one High finding: gross weight 500 kg vs 650 kg). Leave the finding open for the video.
    - A second empty shipment is not needed.
