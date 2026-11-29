@@ -35,7 +35,7 @@ export default function AuthSplit({ title, subtitle, children, footer }) {
         </div>
         <HeroScene caption={false} className="relative mt-8" />
         <p className="relative text-xs opacity-70">
-          Student project. Findings need manual verification.
+          Findings are possible inconsistencies that need manual verification.
         </p>
       </aside>
       <section className="flex flex-col justify-center px-6 py-12">
