@@ -42,3 +42,23 @@ export default function ThemeToggle({ variant = 'compact', className = '' }) {
     </div>
   );
 }
+
+/**
+ * One round button that switches between light and dark. For tight spaces such as the public
+ * header. The full Light / System / Dark choice stays in ThemeToggle.
+ */
+export function ThemeQuickToggle({ className = '' }) {
+  const { resolved, setChoice } = useTheme();
+  const toDark = resolved !== 'dark';
+  return (
+    <button
+      type="button"
+      onClick={() => setChoice(toDark ? 'dark' : 'light')}
+      aria-label={toDark ? 'Switch to dark theme' : 'Switch to light theme'}
+      title={toDark ? 'Dark theme' : 'Light theme'}
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-muted hover:text-fg ${className}`}
+    >
+      {toDark ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+    </button>
+  );
+}
