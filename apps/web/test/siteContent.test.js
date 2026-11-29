@@ -13,12 +13,12 @@ describe('siteContent', () => {
     assert.equal(content.CAPABILITIES.find((c) => c.id === 'crisis').status, 'available');
     assert.equal(content.HOW_IT_WORKS[2].note, null);
   });
-  it('has three ordered steps and the four nav links', () => {
+  it('has three ordered steps and the five nav links', () => {
     assert.deepEqual(
       content.HOW_IT_WORKS.map((s) => s.step),
       [1, 2, 3],
     );
-    assert.equal(content.NAV_LINKS.length, 4);
+    assert.equal(content.NAV_LINKS.length, 5);
   });
   it('avoids banned wording and em dashes', () => {
     assert.ok(!text.includes('\u2014'));

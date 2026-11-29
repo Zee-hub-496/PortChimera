@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Compass, FileSearch, Lock, Route } from 'lucide-react';
 import Logo from '../components/Logo.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+import HeroScene from '../components/visualizations/HeroScene.tsx';
 
 const VALUE_PROPS = [
   { Icon: FileSearch, text: 'AI reads trade documents and shows where each value was found.' },
@@ -17,18 +18,8 @@ const VALUE_PROPS = [
 export default function AuthSplit({ title, subtitle, children, footer }) {
   return (
     <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-2">
-      <aside className="bg-grid relative hidden overflow-hidden bg-brand p-12 text-brand-fg lg:flex lg:flex-col lg:justify-between">
+      <aside className="bg-grid relative hidden overflow-hidden bg-[#0b1020] p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="bg-glow absolute inset-0" aria-hidden="true" />
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 200 200"
-          className="absolute -bottom-24 -right-24 h-96 w-96 opacity-10"
-        >
-          <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" strokeWidth="3" />
-          <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <polygon points="100,20 112,100 88,100" fill="currentColor" />
-          <polygon points="88,100 112,100 100,180" fill="currentColor" opacity="0.5" />
-        </svg>
         <div className="relative">
           <h2 className="max-w-md text-3xl font-semibold tracking-tight">
             Trade documents, checked. Sea routes, compared.
@@ -42,6 +33,7 @@ export default function AuthSplit({ title, subtitle, children, footer }) {
             ))}
           </ul>
         </div>
+        <HeroScene caption={false} className="relative mt-8" />
         <p className="relative text-xs opacity-70">
           Student project. Findings need manual verification.
         </p>

@@ -1,7 +1,8 @@
 import { Link, useOutletContext } from 'react-router-dom';
-import { AlertTriangle, FileText, Route as RouteIcon } from 'lucide-react';
+import { AlertTriangle, FileText, Radar, Route as RouteIcon } from 'lucide-react';
 import { STATUS_LABELS, statusTone } from '../lib/overviewStats.js';
 import { Badge, Card, PageHeader, Skeleton } from '../components/ui.jsx';
+import { AnimatedPath } from '../components/motion/AnimatedPath.tsx';
 
 const LINKS = [
   {
@@ -22,6 +23,12 @@ const LINKS = [
     text: 'See an illustrative route between the ports.',
     Icon: RouteIcon,
   },
+  {
+    to: 'intelligence',
+    label: 'Intelligence',
+    text: 'Compare recent maritime reports with the route.',
+    Icon: Radar,
+  },
 ];
 
 function Detail({ label, children }) {
@@ -29,6 +36,28 @@ function Detail({ label, children }) {
     <div>
       <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
       <dd className="mt-1 text-sm text-fg">{children}</dd>
+    </div>
+  );
+}
+
+// Origin and destination joined by a line that draws itself. It shows the two ports, not a route.
+function RouteStrip({ origin, destination }) {
+  if (!origin || !destination) return null;
+  return (
+    <div className="mb-5 flex items-center gap-3 rounded-xl bg-surface-2 p-4">
+      <div className="text-sm">
+        <p className="font-semibold text-fg">{origin.name}</p>
+        <p className="font-mono text-xs text-muted">{origin.code}</p>
+      </div>
+      <svg viewBox="0 0 200 20" className="h-5 min-w-0 flex-1 text-accent" aria-hidden="true">
+        <circle cx="6" cy="10" r="4" fill="currentColor" />
+        <AnimatedPath d="M10 10 H190" stroke="currentColor" strokeWidth={2.5} inView={false} />
+        <circle cx="194" cy="10" r="4" fill="currentColor" />
+      </svg>
+      <div className="text-right text-sm">
+        <p className="font-semibold text-fg">{destination.name}</p>
+        <p className="font-mono text-xs text-muted">{destination.code}</p>
+      </div>
     </div>
   );
 }
@@ -52,6 +81,7 @@ export default function ShipmentOverview() {
         <Skeleton className="h-40" />
       ) : (
         <Card className="p-5">
+          <RouteStrip origin={shipment.origin} destination={shipment.destination} />
           <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <Detail label="Shipment number">
               <span className="font-mono">{shipment.shipmentNumber}</span>
@@ -76,7 +106,7 @@ export default function ShipmentOverview() {
           </dl>
         </Card>
       )}
-      <ul className="mt-6 grid gap-4 md:grid-cols-3">
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {LINKS.map(({ to, label, text, Icon }) => (
           <li key={to}>
             <Link

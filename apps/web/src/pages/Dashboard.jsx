@@ -5,6 +5,8 @@ import { AlertTriangle, ArrowRight, FileText, Globe, Plus, Ship } from 'lucide-r
 import { apiGet } from '../lib/api.js';
 import { STATUS_LABELS, statusTone, summarizeShipments } from '../lib/overviewStats.js';
 import AnimatedNumber from '../components/AnimatedNumber.jsx';
+import { StaggerContainer, StaggerItem } from '../components/motion/ScrollReveal.tsx';
+import IntelligenceSummary from '../features/dashboard/IntelligenceSummary.tsx';
 import {
   Badge,
   Button,
@@ -25,13 +27,15 @@ const QUICK_ACTIONS = [
 
 function Kpi({ label, value, hint }) {
   return (
-    <Card className="p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-2 font-mono text-3xl font-bold text-fg">
-        <AnimatedNumber value={value} />
-      </p>
-      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
-    </Card>
+    <StaggerItem>
+      <Card className="p-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
+        <p className="mt-2 font-mono text-3xl font-bold text-fg">
+          <AnimatedNumber value={value} />
+        </p>
+        {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+      </Card>
+    </StaggerItem>
   );
 }
 
@@ -88,7 +92,7 @@ export default function Dashboard() {
 
       {stats && (
         <>
-          <section aria-label="Key numbers" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StaggerContainer className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi label="Total shipments" value={stats.total} />
             <Kpi label="Requires review" value={stats.needsReview} hint="Waiting for a person" />
             <Kpi label="Ports used" value={stats.portCount} hint="Origins and destinations" />
@@ -97,7 +101,7 @@ export default function Dashboard() {
               value={stats.byStatus.ai_pre_cleared}
               hint="Internal label. Not customs clearance"
             />
-          </section>
+          </StaggerContainer>
 
           <section aria-label="Shipments by status" className="mt-4 flex flex-wrap gap-2">
             {Object.entries(STATUS_LABELS)
@@ -108,6 +112,10 @@ export default function Dashboard() {
                 </Badge>
               ))}
           </section>
+
+          <div className="mt-6">
+            <IntelligenceSummary />
+          </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
             <section className="lg:col-span-2" aria-labelledby="latest-heading">

@@ -7,58 +7,80 @@
    Contrast of every text pair is checked by test/themeContrast.test.js. */
 :root {
   color-scheme: light;
-  --canvas: #fafafa;
+  --canvas: #f7f8fc;
   --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --fg: #171717;
-  --muted: #666666;
-  --line: #e5e5e5;
-  --brand: #171717;
+  --surface-2: #f1f3f9;
+  --fg: #17172b;
+  --muted: #5b6477;
+  --line: #e6e8f0;
+  --brand: #17172b;
   --brand-fg: #ffffff;
-  --accent: #0060df;
+  --accent: #5b4bea;
   --accent-fg: #ffffff;
-  --accent-soft: #ebf3ff;
-  --success: #12703a;
-  --success-soft: #e6f6ec;
+  --accent-soft: #eeebff;
+  --success: #0e7358;
+  --success-soft: #e3f6f0;
   --warn: #8a5300;
-  --warn-soft: #fff3d6;
-  --danger: #c4281c;
-  --danger-soft: #ffe9e7;
-  --info: #0060df;
-  --info-soft: #ebf3ff;
-  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.02), 0 1px 2px rgb(0 0 0 / 0.04);
-  --shadow-pop: 0 8px 30px rgb(0 0 0 / 0.12), 0 0 0 1px rgb(0 0 0 / 0.04);
-  --grid-line: rgb(0 0 0 / 0.04);
+  --warn-soft: #fff3db;
+  --danger: #c0303a;
+  --danger-soft: #ffe8ea;
+  --info: #1f5fd6;
+  --info-soft: #e8f0fe;
+  /* Identity colours. Fills, lines and gradients only; the "-text" variants are safe for text. */
+  --violet: #6d5dfb;
+  --purple: #a855f7;
+  --teal: #12b8a6;
+  --teal-text: #0b6f64;
+  --ocean: #2368e8;
+  --focus: #5b4bea;
+  --overlay: rgb(23 23 43 / 0.5);
+  --shadow-card: 0 0 0 1px rgb(23 23 43 / 0.03), 0 1px 2px rgb(23 23 43 / 0.05);
+  --shadow-pop: 0 8px 30px rgb(23 23 43 / 0.14), 0 0 0 1px rgb(23 23 43 / 0.05);
+  --grid-line: rgb(23 23 43 / 0.045);
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #000000;
-  --surface: #0a0a0a;
-  --surface-2: #141414;
-  --fg: #ededed;
-  --muted: #a1a1a1;
-  --line: #2e2e2e;
-  --brand: #ededed;
-  --brand-fg: #000000;
-  --accent: #52a8ff;
-  --accent-fg: #000000;
-  --accent-soft: #0b2545;
-  --success: #4ade80;
-  --success-soft: #0a2415;
-  --warn: #f5a524;
-  --warn-soft: #2b1d03;
-  --danger: #ff6369;
-  --danger-soft: #3a1214;
-  --info: #52a8ff;
-  --info-soft: #0b2545;
-  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.03);
-  --shadow-pop: 0 8px 30px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.08);
+  --canvas: #0b1020;
+  --surface: #11182a;
+  --surface-2: #19243a;
+  --fg: #f3f5ff;
+  --muted: #a5aec5;
+  --line: #263149;
+  --brand: #f3f5ff;
+  --brand-fg: #0b1020;
+  --accent: #8d83ff;
+  --accent-fg: #0b1020;
+  --accent-soft: #241f55;
+  --success: #42c99d;
+  --success-soft: #0f2b27;
+  --warn: #f5be61;
+  --warn-soft: #33260f;
+  --danger: #ff737b;
+  --danger-soft: #3b1a24;
+  --info: #66a0ff;
+  --info-soft: #14264a;
+  --violet: #8d83ff;
+  --purple: #be91ff;
+  --teal: #36d6c3;
+  --teal-text: #36d6c3;
+  --ocean: #66a0ff;
+  --focus: #8d83ff;
+  --overlay: rgb(5 8 18 / 0.7);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-pop: 0 8px 30px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
   --grid-line: rgb(255 255 255 / 0.05);
 }
 
 @theme inline {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:
+    'Manrope', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-violet: var(--violet);
+  --color-purple: var(--purple);
+  --color-teal: var(--teal);
+  --color-teal-text: var(--teal-text);
+  --color-ocean: var(--ocean);
   --radius-xl: 0.625rem;
   --radius-2xl: 0.875rem;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -104,7 +126,25 @@ body {
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   text-wrap: balance;
+}
+
+/* Tabular figures for numbers, ids and measurements. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marketing gradient: violet to ocean. Used on hero accents and selected creative elements only. */
+.text-gradient {
+  background-image: linear-gradient(100deg, var(--violet), var(--ocean));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-gradient-brand {
+  background-image: linear-gradient(135deg, var(--violet), var(--ocean));
+  color: #fff;
 }
 
 ::selection {
@@ -112,7 +152,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
   border-radius: 4px;
 }

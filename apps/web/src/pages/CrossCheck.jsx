@@ -19,6 +19,7 @@ import {
   summaryView,
   valueRows,
 } from '../lib/crosscheckView.js';
+import { StaggerContainer, StaggerItem } from '../components/motion/ScrollReveal.tsx';
 import {
   Badge,
   Button,
@@ -69,7 +70,7 @@ function Finding({ finding, busy, onDecide }) {
   const diff = differenceText(finding.difference);
   const rows = valueRows(finding);
   return (
-    <li>
+    <StaggerItem as="li">
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={SEVERITY_TONES[finding.severity]}>
@@ -117,7 +118,7 @@ function Finding({ finding, busy, onDecide }) {
           </div>
         )}
       </Card>
-    </li>
+    </StaggerItem>
   );
 }
 
@@ -213,11 +214,11 @@ export default function CrossCheck() {
         />
       )}
       {findings.length > 0 && (
-        <ul className="flex flex-col gap-4">
+        <StaggerContainer as="ul" gap={0.06} className="flex flex-col gap-4">
           {findings.map((f) => (
             <Finding key={f.id} finding={f} busy={busy} onDecide={decide} />
           ))}
-        </ul>
+        </StaggerContainer>
       )}
     </div>
   );

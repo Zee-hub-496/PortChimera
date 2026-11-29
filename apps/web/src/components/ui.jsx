@@ -1,5 +1,6 @@
 // Shared building blocks. Colours come from the theme tokens in index.css only.
 import { Link } from 'react-router-dom';
+import EmptyIllustration from './visualizations/EmptyIllustration.tsx';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 
 const BUTTON_BASE =
@@ -88,6 +89,7 @@ export function EmptyState({ icon: Icon, title, description, action, className =
     <div
       className={`flex flex-col items-center rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center ${className}`}
     >
+      <EmptyIllustration className="mb-3" />
       {Icon && (
         <span className="mb-3 rounded-full bg-accent-soft p-3 text-accent">
           <Icon size={22} aria-hidden="true" />

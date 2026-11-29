@@ -20,6 +20,7 @@ const TAB_LABELS = Object.freeze({
   documents: 'Documents',
   'cross-check': 'Cross-check',
   route: 'Route',
+  intelligence: 'Intelligence',
 });
 
 /**

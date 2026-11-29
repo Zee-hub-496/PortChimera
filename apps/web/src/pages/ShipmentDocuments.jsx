@@ -20,6 +20,7 @@ import {
   shouldPoll,
   shownPayload,
 } from '../lib/documentView.js';
+import ProcessingScan from '../components/visualizations/ProcessingScan.tsx';
 import {
   Badge,
   Button,
@@ -178,6 +179,7 @@ function DocumentCard({ shipmentId, documentType, summary, onChanged }) {
       {summary && (
         <>
           <p className="text-sm text-muted">{summary.originalFilename ?? 'Uploaded file'}</p>
+          {status === 'processing' && <ProcessingScan />}
           {status === 'failed' && (detail?.errorMessage ?? summary.errorMessage) && (
             <p className="text-sm text-danger">{detail?.errorMessage ?? summary.errorMessage}</p>
           )}

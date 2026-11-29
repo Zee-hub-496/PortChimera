@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { apiGet, apiPost } from '../lib/api.js';
 import { STATUS_LABELS, statusTone } from '../lib/overviewStats.js';
 import { filterShipments } from '../lib/search.js';
+import { filterByStatus, paginate } from '../lib/listView.js';
+import { StaggerContainer, StaggerItem } from '../components/motion/ScrollReveal.tsx';
 import { INCOTERMS, validateShipmentForm } from '../lib/shipmentForm.js';
 import {
   Badge,
@@ -22,6 +24,7 @@ const EMPTY_FORM = {
   destinationPortCode: '',
   incoterm: '',
 };
+const PAGE_SIZE = 10;
 const field =
   'rounded-lg border border-line bg-surface-2 p-2 text-fg placeholder:text-muted focus:border-accent';
 
@@ -34,6 +37,8 @@ export default function Shipments() {
   const [submitError, setSubmitError] = useState('');
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [page, setPage] = useState(1);
 
   const load = useCallback(async () => {
     try {
@@ -87,7 +92,9 @@ export default function Shipments() {
     </label>
   );
 
-  const visible = shipments ? filterShipments(shipments, query) : [];
+  const matched = shipments ? filterByStatus(filterShipments(shipments, query), statusFilter) : [];
+  const paged = paginate(matched, page, PAGE_SIZE);
+  const visible = paged.items;
 
   return (
     <div className="flex flex-col gap-8">
@@ -150,10 +157,31 @@ export default function Shipments() {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search by number, port or status"
               className={`${field} w-72 max-w-full pl-8`}
             />
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <span className="text-muted">Status</span>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className={field}
+            >
+              <option value="">All</option>
+              {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
 
@@ -181,27 +209,61 @@ export default function Shipments() {
             description="Create one with the form above."
           />
         )}
-        {shipments?.length > 0 && visible.length === 0 && (
+        {shipments?.length > 0 && matched.length === 0 && (
           <EmptyState icon={Search} title="No shipments match your search" />
         )}
         {visible.length > 0 && (
-          <Card as="ul" className="divide-y divide-line">
-            {visible.map((s) => (
-              <li key={s.id}>
-                <Link
-                  to={`/shipments/${s.id}`}
-                  className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-surface-2"
+          <>
+            <Card as="div" className="overflow-hidden">
+              <StaggerContainer
+                as="ul"
+                key={`${page}-${statusFilter}-${query}`}
+                className="divide-y divide-line"
+              >
+                {visible.map((s) => (
+                  <StaggerItem key={s.id} as="li">
+                    <Link
+                      to={`/shipments/${s.id}`}
+                      className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-surface-2"
+                    >
+                      <span className="font-mono font-semibold">{s.shipmentNumber}</span>
+                      <span className="text-sm text-muted">
+                        <span className="font-mono">{s.origin?.code}</span> to{' '}
+                        <span className="font-mono">{s.destination?.code}</span>
+                      </span>
+                      <Badge tone={statusTone(s.status)}>
+                        {STATUS_LABELS[s.status] ?? s.status}
+                      </Badge>
+                    </Link>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            </Card>
+            {paged.totalPages > 1 && (
+              <nav
+                aria-label="Shipment pages"
+                className="flex items-center justify-between gap-2 text-sm"
+              >
+                <Button
+                  variant="secondary"
+                  disabled={paged.page <= 1}
+                  onClick={() => setPage(paged.page - 1)}
                 >
-                  <span className="font-mono font-semibold">{s.shipmentNumber}</span>
-                  <span className="text-sm text-muted">
-                    <span className="font-mono">{s.origin?.code}</span> to{' '}
-                    <span className="font-mono">{s.destination?.code}</span>
-                  </span>
-                  <Badge tone={statusTone(s.status)}>{STATUS_LABELS[s.status] ?? s.status}</Badge>
-                </Link>
-              </li>
-            ))}
-          </Card>
+                  Previous
+                </Button>
+                <span className="text-muted" aria-live="polite">
+                  Page {paged.page} of {paged.totalPages} ({paged.total} shipments)
+                </span>
+                <Button
+                  variant="secondary"
+                  disabled={paged.page >= paged.totalPages}
+                  onClick={() => setPage(paged.page + 1)}
+                >
+                  Next
+                </Button>
+              </nav>
+            )}
+          </>
         )}
       </section>
     </div>

@@ -9,7 +9,7 @@ import {
   useState,
 } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   ChevronRight,
@@ -42,23 +42,48 @@ const CopilotWidget = lazy(() => import('../components/CopilotWidget.tsx'));
 
 const SIDEBAR_KEY = 'portchimera-sidebar';
 
-const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { to: '/shipments', label: 'Shipments', Icon: Ship },
-  { to: '/map', label: 'Global Map', Icon: Globe },
-  { to: '/documents', label: 'Documents', Icon: FileText },
-  { to: '/alerts', label: 'Alerts', Icon: AlertTriangle },
-  { to: '/crisis', label: 'Crisis', Icon: ShieldAlert },
+// Sidebar groups. Every link goes to a page that exists. Maritime Intelligence items are reports
+// from outside the app (news, market data) and are always shown with their source and age.
+const NAV_GROUPS = [
+  {
+    id: 'overview',
+    title: 'Overview',
+    items: [{ to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard }],
+  },
+  {
+    id: 'trade',
+    title: 'Trade operations',
+    items: [
+      { to: '/shipments', label: 'Shipments', Icon: Ship },
+      { to: '/documents', label: 'Documents', Icon: FileText },
+    ],
+  },
+  {
+    id: 'intelligence',
+    title: 'Maritime Intelligence',
+    items: [
+      { to: '/intelligence/world-monitor', label: 'World Monitor', Icon: Radar },
+      { to: '/intelligence/energy', label: 'Energy Watch', Icon: Fuel },
+      { to: '/intelligence/exposure', label: 'Shipment Exposure', Icon: RouteIcon },
+    ],
+  },
+  {
+    id: 'routing',
+    title: 'Routing',
+    items: [
+      { to: '/map', label: 'Global Map', Icon: Globe },
+      { to: '/crisis', label: 'Crisis monitor', Icon: ShieldAlert },
+    ],
+  },
+  {
+    id: 'system',
+    title: 'System',
+    items: [
+      { to: '/alerts', label: 'Alerts', Icon: AlertTriangle },
+      { to: '/settings', label: 'Settings', Icon: Settings },
+    ],
+  },
 ];
-
-// Reports from outside the app (news, market data). Always shown with their source and age.
-const INTELLIGENCE_ITEMS = [
-  { to: '/intelligence/world-monitor', label: 'World Monitor', Icon: Radar },
-  { to: '/intelligence/energy', label: 'Energy Watch', Icon: Fuel },
-  { to: '/intelligence/exposure', label: 'Shipment Exposure', Icon: RouteIcon },
-];
-
-const FOOTER_ITEMS = [{ to: '/settings', label: 'Settings', Icon: Settings }];
 
 // Shipment pages report their number here so breadcrumbs can show it instead of the id.
 const ShipmentNamesContext = createContext({ names: {}, remember: () => {} });
@@ -85,7 +110,7 @@ function NavItem({ to, label, Icon, collapsed, onNavigate }) {
       aria-label={collapsed ? label : undefined}
       className={({ isActive }) =>
         `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-          isActive ? 'bg-surface-2 text-fg' : 'text-muted hover:bg-surface-2 hover:text-fg'
+          isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface-2 hover:text-fg'
         } ${collapsed ? 'justify-center' : ''}`
       }
     >
@@ -96,24 +121,30 @@ function NavItem({ to, label, Icon, collapsed, onNavigate }) {
 }
 
 function SidebarNav({ collapsed, onNavigate }) {
-  const item = (i) => <NavItem key={i.to} {...i} collapsed={collapsed} onNavigate={onNavigate} />;
   return (
-    <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
-      {NAV_ITEMS.map(item)}
-      <div role="group" aria-labelledby="nav-intelligence" className="mt-3 flex flex-col gap-1">
-        {collapsed ? (
-          <hr aria-hidden="true" className="mx-2 border-line" />
-        ) : (
-          <p
-            id="nav-intelligence"
-            className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
-          >
-            Maritime Intelligence
-          </p>
-        )}
-        {INTELLIGENCE_ITEMS.map(item)}
-      </div>
-      <div className="mt-auto flex flex-col gap-1 pt-3">{FOOTER_ITEMS.map(item)}</div>
+    <nav aria-label="Main" className="flex flex-1 flex-col gap-3 overflow-y-auto p-2">
+      {NAV_GROUPS.map((group) => (
+        <div
+          key={group.id}
+          role="group"
+          aria-labelledby={`nav-${group.id}`}
+          className="flex flex-col gap-1"
+        >
+          {collapsed ? (
+            <hr aria-hidden="true" className="mx-2 border-line" />
+          ) : (
+            <p
+              id={`nav-${group.id}`}
+              className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted"
+            >
+              {group.title}
+            </p>
+          )}
+          {group.items.map((i) => (
+            <NavItem key={i.to} {...i} collapsed={collapsed} onNavigate={onNavigate} />
+          ))}
+        </div>
+      ))}
     </nav>
   );
 }
@@ -176,6 +207,22 @@ function ProfileMenu({ email }) {
         </>
       )}
     </div>
+  );
+}
+
+// Short fade when the page changes. Opacity only, so nothing moves or shifts.
+function PageTransition({ routeKey, children }) {
+  const reduce = useReducedMotion();
+  if (reduce) return children;
+  return (
+    <motion.div
+      key={routeKey}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+    >
+      {children}
+    </motion.div>
   );
 }
 
@@ -339,7 +386,9 @@ export default function AppLayout() {
           <main id="main" className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">
             {/* A crash inside a page shows a fallback here; the sidebar and header keep working. */}
             <ErrorBoundary variant="page" resetKey={pathname}>
-              <Outlet />
+              <PageTransition routeKey={pathname}>
+                <Outlet />
+              </PageTransition>
             </ErrorBoundary>
           </main>
         </div>
