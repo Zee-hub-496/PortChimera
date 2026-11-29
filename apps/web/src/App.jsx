@@ -27,6 +27,7 @@ import { Skeleton } from './components/ui.jsx';
 const WorldMonitor = lazy(() => import('./pages/WorldMonitor.tsx'));
 const EnergyWatch = lazy(() => import('./pages/EnergyWatch.tsx'));
 const ShipmentExposure = lazy(() => import('./pages/ShipmentExposure.tsx'));
+const ShipmentIntelligence = lazy(() => import('./pages/ShipmentIntelligence.tsx'));
 const DemoPage = lazy(() => import('./features/demo/DemoPage.tsx'));
 
 function PageFallback() {
@@ -116,6 +117,14 @@ export default function App() {
                 <Route path="documents" element={<ShipmentDocuments />} />
                 <Route path="cross-check" element={<CrossCheck />} />
                 <Route path="route" element={<ShipmentRoute />} />
+                <Route
+                  path="intelligence"
+                  element={
+                    <Suspense fallback={<PageFallback />}>
+                      <ShipmentIntelligence />
+                    </Suspense>
+                  }
+                />
               </Route>
               <Route path="/map" element={<GlobalMap />} />
               <Route path="/documents" element={<DocumentsHub />} />

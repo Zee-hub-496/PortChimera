@@ -31,30 +31,58 @@ export function StaggerContainer({
   children,
   className,
   gap = 0.08,
+  as = 'div',
 }: {
   children: ReactNode;
   className?: string;
   gap?: number;
+  /** Use 'ul' when the children are <StaggerItem as="li">. */
+  as?: 'div' | 'ul';
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div
-      className={className}
-      variants={staggerVariants(gap)}
-      initial="hidden"
-      whileInView="shown"
-      viewport={VIEWPORT_ONCE}
-    >
-      {children}
-    </motion.div>
+  if (reduce) {
+    return as === 'ul' ? (
+      <ul className={className}>{children}</ul>
+    ) : (
+      <div className={className}>{children}</div>
+    );
+  }
+  const shared = {
+    className,
+    variants: staggerVariants(gap),
+    initial: 'hidden',
+    whileInView: 'shown',
+    viewport: VIEWPORT_ONCE,
+  } as const;
+  return as === 'ul' ? (
+    <motion.ul {...shared}>{children}</motion.ul>
+  ) : (
+    <motion.div {...shared}>{children}</motion.div>
   );
 }
 
-export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
+export function StaggerItem({
+  children,
+  className,
+  as = 'div',
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: 'div' | 'li';
+}) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
+  if (reduce) {
+    return as === 'li' ? (
+      <li className={className}>{children}</li>
+    ) : (
+      <div className={className}>{children}</div>
+    );
+  }
+  return as === 'li' ? (
+    <motion.li className={className} variants={riseVariants}>
+      {children}
+    </motion.li>
+  ) : (
     <motion.div className={className} variants={riseVariants}>
       {children}
     </motion.div>

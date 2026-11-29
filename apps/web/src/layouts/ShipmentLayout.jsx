@@ -11,6 +11,7 @@ const TABS = [
   { to: 'documents', label: 'Documents' },
   { to: 'cross-check', label: 'Cross-check' },
   { to: 'route', label: 'Route' },
+  { to: 'intelligence', label: 'Intelligence' },
 ];
 
 /**

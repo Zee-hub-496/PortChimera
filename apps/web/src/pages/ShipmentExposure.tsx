@@ -29,7 +29,7 @@ const FIELD =
 
 const loadShipments = () => listShipmentChoices();
 
-function ExposureView({ shipmentId }: { shipmentId: string }) {
+export function ExposureView({ shipmentId }: { shipmentId: string }) {
   const load = useCallback(() => getExposure(shipmentId), [shipmentId]);
   const { data, error, loading, reload } = useAsync(load);
 
