@@ -88,12 +88,12 @@ Everything in this section must be finished, in this order, to submit. "Next" al
 ## E. Frontend design and performance
 
 - [x] "Maritime Intelligence" navigation group, lazy-loaded pages, skeletons, empty and error states, typed UI wrapper, entrance animation that respects reduced motion.
-- [~] (agent) Frontend redesign part 1 (branch `feat/frontend-redesign`, draft PR): violet and ocean colour tokens (contrast test passes), motion kit, original SVG ship and route scenes, new landing page, public `/demo` that runs the real core cross-check and A\* routing in the browser on synthetic data, new auth side panel. Written without a build: nothing was rendered.
-- [ ] (owner) On the redesign branch run `npm install`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build -w @portchimera/web`, open `/` and `/demo` in light and dark mode, and send the errors or screenshots.
+- [~] (agent) Frontend redesign part 1 (branch `feat/frontend-redesign`, draft PR): violet and ocean colour tokens (contrast test passes), motion kit, original SVG ship and route scenes, new landing page, new auth side panel. A public `/demo` page was built and then removed on 2026-11-29 at the owner's request. Written without a build: nothing was rendered.
+- [ ] (owner) On the redesign branch run `npm install`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build -w @portchimera/web`, open `/` in light and dark mode, and send the errors or screenshots.
 - [~] (agent) Redesign part 2 (same draft PR): sidebar in five groups, fade between pages, dashboard Maritime Intelligence cards (latest reports, Brent) with their own loading and error states, staggered KPI cards, empty-state illustration, demo news snapshot tab, `e2e/public.spec.ts` (not run). Written without a build.
-- [x] (owner) Build results for redesign parts 1 and 2 (2026-11-28): typecheck clean for core, api and web; lint 0 errors (1 old warning in MaritimeMap.jsx); 1008 of 1008 tests; production build OK; dev server started. Screenshots of `/` and `/demo` not yet received.
+- [x] (owner) Build results for redesign parts 1 and 2 (2026-11-28): typecheck clean for core, api and web; lint 0 errors (1 old warning in MaritimeMap.jsx); 1008 of 1008 tests; production build OK; dev server started. Owner screenshots of the live landing and login pages received 2026-11-29.
 - [~] (agent) Redesign part 3 (same draft PR): shipment Intelligence tab (the exposure check inside each shipment), route strip on the overview, shipment list with status filter, paging and staggered rows, cross-check findings enter in sequence, a reading indicator that shows only while the API reports `processing`. Written without a build.
-- [ ] (owner) Send screenshots of `/`, `/demo`, the dashboard and a shipment page in light and dark mode.
+- [ ] (owner) Send screenshots of the dashboard and a shipment page in light and dark mode.
 - [ ] (agent) Redesign part 4, optional: route planner page, Copilot panel polish, per-width screenshots under `docs/screenshots/`, bundle split (main chunk 886 kB).
 - [ ] (owner) Check every new page and the Copilot at 360, 390, 768, 1366 and 1920 px, light and dark theme, and send screenshots (or run the Playwright phone tests).
 - [ ] (agent) Fix what the width and theme checks find; save screenshots under `docs/screenshots/`.

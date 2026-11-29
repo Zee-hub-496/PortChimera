@@ -28,7 +28,6 @@ const WorldMonitor = lazy(() => import('./pages/WorldMonitor.tsx'));
 const EnergyWatch = lazy(() => import('./pages/EnergyWatch.tsx'));
 const ShipmentExposure = lazy(() => import('./pages/ShipmentExposure.tsx'));
 const ShipmentIntelligence = lazy(() => import('./pages/ShipmentIntelligence.tsx'));
-const DemoPage = lazy(() => import('./features/demo/DemoPage.tsx'));
 
 function PageFallback() {
   return (
@@ -41,7 +40,6 @@ function PageFallback() {
 }
 
 const TITLES = [
-  ['/demo', 'Interactive demo'],
   ['/login', 'Log in'],
   ['/register', 'Create account'],
   ['/dashboard', 'Dashboard'],
@@ -97,14 +95,6 @@ export default function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Landing />} />
-            <Route
-              path="/demo"
-              element={
-                <Suspense fallback={<PageFallback />}>
-                  <DemoPage />
-                </Suspense>
-              }
-            />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
           </Route>
