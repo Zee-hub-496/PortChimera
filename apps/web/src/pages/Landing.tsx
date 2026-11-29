@@ -74,12 +74,15 @@ function Hero({ signedIn }: { signedIn: boolean }) {
             decisions.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/demo" className={heroPrimary}>
-              Explore Interactive Demo <ArrowRight size={16} aria-hidden="true" />
+            <Link to={signedIn ? '/dashboard' : '/register'} className={heroPrimary}>
+              {signedIn ? 'Go to dashboard' : 'Get Started'}{' '}
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link to={signedIn ? '/dashboard' : '/register'} className={heroSecondary}>
-              {signedIn ? 'Go to dashboard' : 'Get Started'}
-            </Link>
+            {!signedIn && (
+              <Link to="/login" className={heroSecondary}>
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
         <HeroScene incident />
@@ -376,15 +379,17 @@ function FinalCta({ signedIn }: { signedIn: boolean }) {
         <div className="bg-gradient-brand rounded-2xl px-6 py-12 text-center">
           <h2 className="text-3xl font-bold tracking-tight">Try it on a sample shipment</h2>
           <p className="mx-auto mt-3 max-w-xl opacity-90">
-            Open the demo with no account, or create an account to use your own shipments.
+            Create an account, add a shipment and upload its documents to see the cross-check.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link to="/demo" className={heroPrimary}>
-              Explore Interactive Demo
-            </Link>
-            <Link to={signedIn ? '/dashboard' : '/register'} className={heroSecondary}>
+            <Link to={signedIn ? '/dashboard' : '/register'} className={heroPrimary}>
               {signedIn ? 'Go to dashboard' : 'Create an account'}
             </Link>
+            {!signedIn && (
+              <Link to="/login" className={heroSecondary}>
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </ScrollReveal>
@@ -489,11 +494,6 @@ export default function Landing() {
           lane and the route is planned again, with the change in time, cost and risk. Port and lane
           data is illustrative.
         </p>
-        <p>
-          <Link to="/demo" className="font-semibold text-accent hover:underline">
-            Try it in the demo
-          </Link>
-        </p>
       </Section>
       <Section
         eyebrow="Chimera Copilot"
@@ -503,7 +503,7 @@ export default function Landing() {
             <div className="flex items-center gap-2">
               <Bot size={18} className="text-accent" aria-hidden="true" />
               <span className="font-bold text-fg">Chimera Copilot</span>
-              <Badge tone="info">Demonstration response</Badge>
+              <Badge tone="info">Illustration</Badge>
             </div>
             <p className="mt-3 rounded-lg bg-surface-2 p-3 text-sm text-fg">
               I cannot approve documents. That is your decision. I can show where each value was
@@ -515,8 +515,7 @@ export default function Landing() {
       >
         <p>
           The Copilot answers questions about your shipments and the news, with sources. It is
-          read-only: it cannot approve, edit, close or delete anything. Signed-out visitors see
-          written sample answers, clearly marked.
+          read-only: it cannot approve, edit, close or delete anything.
         </p>
       </Section>
       <section id="technology" className="scroll-mt-20 border-y border-line bg-surface">

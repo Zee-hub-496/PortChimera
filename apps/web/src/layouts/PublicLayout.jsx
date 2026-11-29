@@ -61,18 +61,12 @@ export default function PublicLayout() {
   const btn = 'whitespace-nowrap';
   const authButtons = session ? (
     <>
-      <LinkButton to="/demo" variant="secondary" className={btn}>
-        Explore Demo
-      </LinkButton>
       <LinkButton to="/dashboard" variant="primary" className={btn}>
         Dashboard
       </LinkButton>
     </>
   ) : (
     <>
-      <LinkButton to="/demo" variant="secondary" className={btn}>
-        Explore Demo
-      </LinkButton>
       <LinkButton to="/login" variant="ghost" className={btn}>
         Sign In
       </LinkButton>

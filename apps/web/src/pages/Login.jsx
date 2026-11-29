@@ -75,13 +75,6 @@ export default function Login() {
         <Button type="submit" disabled={busy}>
           {busy ? 'Signing in...' : 'Log in'}
         </Button>
-        <p className="text-xs text-muted">
-          Just looking?{' '}
-          <Link to="/demo" className="font-semibold text-accent underline">
-            Try the interactive demo
-          </Link>{' '}
-          without an account.
-        </p>
       </form>
     </AuthSplit>
   );

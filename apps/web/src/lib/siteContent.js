@@ -76,7 +76,6 @@ export const FOOTER_COLUMNS = Object.freeze([
     title: 'Product',
     links: [
       { label: 'Platform', href: '/#platform' },
-      { label: 'Explore the demo', href: '/demo' },
       { label: 'World Monitor', href: '/#world-monitor' },
       { label: 'Route Intelligence', href: '/#crisis-routing' },
     ],
