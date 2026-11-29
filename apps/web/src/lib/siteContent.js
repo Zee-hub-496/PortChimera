@@ -97,10 +97,7 @@ export const FOOTER_COLUMNS = Object.freeze([
   },
   {
     title: 'Legal and status',
-    links: [
-      { label: 'Student project, not a commercial service', href: null },
-      { label: 'Demo data is illustrative', href: null },
-    ],
+    links: [{ label: 'Demo data is illustrative', href: null }],
   },
 ]);
 
@@ -108,5 +105,5 @@ export const DISCLAIMERS = Object.freeze({
   sample: 'Sample, illustrative. Made-up demo values, not real shipment data.',
   ports: 'Port positions are illustrative and may differ from real terminals.',
   ai: 'AI Pre-Cleared is an internal label. It does not mean any government or customs approval.',
-  footer: 'PortChimera is a student project. Findings need manual verification.',
+  footer: 'Findings are possible inconsistencies that need manual verification.',
 });

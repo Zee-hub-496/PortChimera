@@ -62,8 +62,7 @@ function Hero({ signedIn }: { signedIn: boolean }) {
       />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2 lg:py-24">
         <div>
-          <Badge tone="info">Student project</Badge>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          <h1 className=" text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
             Understand the disruption.{' '}
             <span className="bg-gradient-to-r from-[#8d83ff] to-[#66a0ff] bg-clip-text text-transparent">
               Protect the shipment.

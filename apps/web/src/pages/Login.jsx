@@ -76,8 +76,11 @@ export default function Login() {
           {busy ? 'Signing in...' : 'Log in'}
         </Button>
         <p className="text-xs text-muted">
-          Test accounts for this project: alice@example.com and bob@example.com. Use the password
-          you set in your own Supabase project.
+          Just looking?{' '}
+          <Link to="/demo" className="font-semibold text-accent underline">
+            Try the interactive demo
+          </Link>{' '}
+          without an account.
         </p>
       </form>
     </AuthSplit>
