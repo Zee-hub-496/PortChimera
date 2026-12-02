@@ -10,7 +10,7 @@ A shipment travels with an invoice, a packing list and a certificate of origin. 
 
 ## Who it is for
 
-Small importers, exporters, freight forwarders and customs brokers' assistants who check shipping paperwork and follow their shipments by hand. It is a student project with demo data, not a customs system.
+Small importers, exporters, freight forwarders and customs brokers' assistants who check shipping paperwork and follow their shipments by hand. It works on demo data and is not a customs system.
 
 ## The Frankenstein concept
 
@@ -34,7 +34,9 @@ Four kinds of technology that normally live apart are stitched into one workflow
 | Energy Watch             | Brent crude spot price from the U.S. EIA with daily and weekly change and a price chart. Needs a free `EIA_API_KEY`; without it the page says so and shows no numbers. It is a market benchmark, not a freight rate or an insurance cost.                                                                         |
 | Shipment Exposure        | Compares recent reports with a shipment's fastest route (hand-drawn sea lanes, passages and ports). Results: no known exposure, regional match, route exposure, or official closure on the route, each with what is verified and what is uncertain. A what-if button runs the crisis simulator and saves nothing. |
 | Chimera Copilot          | A floating, read-only assistant (Gemini). It answers from a small summary of the user's own shipment, approved document values, findings, news and oil price, and cites its sources. Links come from the server, not from the model.                                                                              |
-| Alerts, Documents, Map   | Lists across all shipments with search, filters and pagination. A global map of ports and chokepoints.                                                                                                                                                                                                            |
+| Alerts, Documents, Map   | Alerts lists every cross-check finding across your shipments (not news). Documents lists every uploaded file. Both have search, filters and pagination. Global Map shows the 20 seeded ports and the main chokepoints.                                                                                            |
+| Shipment page            | Five tabs: Overview, Documents, Cross-check, Route and Intelligence. The Intelligence tab runs the exposure check for that one shipment.                                                                                                                                                                          |
+| Dashboard                | Your shipment counts by status, the latest maritime reports, the Brent price and quick actions. Each card loads and fails on its own, so slow news never blocks your numbers.                                                                                                                                     |
 | Audit log                | Each state-changing action writes an entry that the user cannot edit or delete.                                                                                                                                                                                                                                   |
 
 ## The workflow
@@ -49,11 +51,56 @@ Four kinds of technology that normally live apart are stitched into one workflow
 8. Open Shipment Exposure to see whether recent reports touch the route. If you want to test a closure, you start the simulation yourself. Nothing is rerouted automatically.
 9. Ask the Chimera Copilot to explain a finding, the route risk or what is happening at sea. It tells you how fresh its news is and which sources it used.
 
+## Where to find things in the app
+
+The sidebar has five groups:
+
+| Group                 | Pages                                          |
+| --------------------- | ---------------------------------------------- |
+| Overview              | Dashboard                                      |
+| Trade operations      | Shipments, Documents                           |
+| Maritime Intelligence | World Monitor, Energy Watch, Shipment Exposure |
+| Routing               | Global Map, Crisis monitor                     |
+| System                | Alerts, Settings                               |
+
+The Chimera Copilot button sits at the bottom right of every signed-in page. The top bar has breadcrumbs, a search palette (Ctrl K), the theme switch and the account menu. The public landing page explains each part with original animated illustrations, and the app has light and dark themes that respect the "reduce motion" setting.
+
 ## Try it
 
 - **Deployed app:** https://port-chimera.vercel.app (web, on Vercel) with the API at https://portchimera.onrender.com (Render free tier). The API sleeps when idle, so the first request after a pause can take about a minute. The web app starts waking it when a page opens. If something looks slow, wait a minute or open https://portchimera.onrender.com/api/health.
+- **Test account for judges:** `user@example.com`, password `user1234`. The login page shows it and has a "Fill in the test account" button. It is a shared account with synthetic data only, so please do not upload real documents.
 - **Demo documents:** `fixtures/documents/demo-invoice.pdf`, `demo-packing-list.pdf` and `demo-certificate-of-origin.pdf`. They agree on everything except gross weight: 500 kg on the invoice, 650 kg on the packing list. The cross-check reports that one difference. All documents are synthetic.
 - **Run it yourself:** see "Run it".
+
+## External services and APIs
+
+Every outside service is called by the API server only. The browser never sees a key.
+
+| Service                                 | What PortChimera uses it for                                                     | How it is called                                                                                                                                                                                                                                                                                             | Key                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| **Google Gemini API**                   | Reading documents, and the Chimera Copilot                                       | REST `generateContent` (`v1beta`), plain `fetch`, no SDK. Documents: the file is sent inline, with `responseMimeType: application/json`, a response schema and temperature 0; the answer is then checked by a strict zod schema. Copilot: text only, no tools, temperature 0.2. Model set by `GEMINI_MODEL`. | `GEMINI_API_KEY` (Google AI Studio)    |
+| **GDELT DOC 2.0 API**                   | World Monitor news, Shipment Exposure, Copilot news context                      | A few fixed shipping searches over the last 3 days, one request every 10 seconds at most, 40-second timeout, results kept 15 minutes, refreshed in the background every 5 minutes. A saved snapshot is the fallback.                                                                                         | None (free, public)                    |
+| **U.S. EIA Open Data API v2**           | Energy Watch and the dashboard Brent card                                        | Daily Brent spot price, series `RBRTE`, last 120 days, kept 6 hours.                                                                                                                                                                                                                                         | `EIA_API_KEY` (free)                   |
+| **Supabase**                            | Sign-in, Postgres database with Row Level Security, file storage                 | `@supabase/supabase-js`. The API uses the signed-in user's token, so the database rules apply. A service-role key is used for one write only: the shipment status.                                                                                                                                           | `SUPABASE_URL`, anon key, service role |
+| **GitHub Actions**                      | CI on every pull request, and a daily job that refreshes the saved news snapshot | `.github/workflows/ci.yml` and `news-snapshot.yml` (05:30 UTC, only the built-in token)                                                                                                                                                                                                                      | None                                   |
+| **Vercel**, **Render**, **UptimeRobot** | Hosting the web app, hosting the API, and keeping the free API awake             | Vercel builds `apps/web` on every merge to `main`. Render runs the API from `main`. UptimeRobot calls `/api/health` every 5 minutes.                                                                                                                                                                         | None in the code                       |
+
+The basemap is Natural Earth 1:110m (public domain), bundled with the app, so the map needs no tile service.
+
+### The PortChimera API
+
+All routes except `/api/health` need a Supabase sign-in.
+
+| Area          | Routes                                                                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Account       | `GET /api/auth/me`                                                                                                                                                              |
+| Shipments     | `GET, POST /api/shipments`, `GET /api/shipments/:id`                                                                                                                            |
+| Documents     | `POST, GET /api/shipments/:id/documents`, `GET /api/documents`, `GET /api/documents/:id`, `GET .../download`, `POST .../process`, `PUT .../review`, `DELETE /api/documents/:id` |
+| Cross-check   | `POST /api/shipments/:id/cross-check`, `GET /api/shipments/:id/discrepancies`, `GET /api/discrepancies`, `PATCH /api/discrepancies/:id`                                         |
+| Ports, routes | `GET /api/ports`, `GET /api/ports/network`, `POST /api/routes/calculate`                                                                                                        |
+| Crisis        | `GET, POST /api/scenarios`, `GET, PATCH, DELETE /api/scenarios/:id`, effects add and remove, `POST /api/scenarios/:id/simulate`, `GET /api/scenarios/impact`                    |
+| Intelligence  | `GET /api/intelligence/news`, `GET /api/intelligence/energy`, `GET /api/intelligence/exposure/:shipmentId`, `POST .../simulate`                                                 |
+| Copilot       | `GET /api/assistant/status`, `POST /api/assistant/chat`                                                                                                                         |
 
 ## Architecture
 
@@ -96,10 +143,11 @@ Read these before trusting the project with anything real.
 - **Exposure is geographic and rule-based.** A report that names a place on the route is not proof of delay. Only an official source that reports a closure at a place the route uses is shown as a closure.
 - **Privacy of the AI.** The Copilot and the document reading use Google's free Gemini tier, where prompts may be read by Google reviewers. Do not upload real customer documents; use synthetic data. The Copilot's answer quality on real questions has not been measured, and its behaviour against a live prompt-injection attempt was not tested.
 - **Only shipment status is protected at the database level.** A signed-in user can still change their own documents' and findings' status, and add audit entries of their own with any content, by calling the Supabase REST API directly, because the API writes those tables as the user. That can only affect their own data and an internal status label. Closing it means moving those writes to the server. Details: `docs/AUDIT_2026-11-28.md`, `docs/DAY6_SECURITY_TEST.md`.
-- **The free hosting sleeps.** The API sleeps when idle and a free Supabase project can pause. A keep-alive monitor is described in `docs/DEPLOYMENT.md`; it is an owner setup step and is not confirmed to be running.
+- **The free hosting sleeps.** The API sleeps when idle and a free Supabase project can pause. An UptimeRobot monitor calls the API every 5 minutes to keep it awake; if it stops, the first request can take about a minute again.
 - Document delete exists in the API only (`DELETE /api/documents/:id`), with no button in the web app. Replacing a document is not built.
 - A console error from Leaflet (`reading 'save'`) appeared in some sessions. It has no visible effect and is not explained.
-- Accessibility (Lighthouse) and bundle size were not measured; the main web chunk is about 860 kB, above Vite's 500 kB warning. The Playwright browser tests in `e2e/` have not been run.
+- Accessibility (Lighthouse) was not measured. The main web chunk is about 890 kB, above Vite's 500 kB warning. The Playwright browser tests in `e2e/` have not been run.
+- **Not built:** marine weather data, vessel tracking, a WTI price next to Brent, and an audit history screen (the audit entries are written to the database but no page shows them).
 
 ## Evidence
 
@@ -152,6 +200,25 @@ docs/            Setup, deployment, data sources, AI notes, security test, audit
 - **Tests that must be able to fail:** engines and safety checks were broken on purpose to confirm the tests notice (for example a heuristic that overestimates made 5 tests fail, and removing the Copilot's ownership check failed the matching test).
 - Kiro was used both as Kiro Web (sandbox sessions that wrote the code) and as the Kiro IDE on the author's machine (cloned from the same GitHub repository, used to run the app and the tests locally and to push and pull).
 - Kiro Web's sandbox could not install packages or reach Gemini, Supabase, GDELT, EIA or a browser, so real runs were done on the author's machine and in CI, and the docs say which result is whose. Details, including what was not used (hooks, custom agents, MCP): `docs/KIRO_USAGE.md`.
+
+## Recent changes
+
+The latest work, newest first. Details and who checked what: `docs/V2_PLAN.md` (session log).
+
+- **Judge test account on the login page** (2026-11-29). The login page shows `user@example.com` / `user1234` with a button that fills them in.
+- **Cleaner public pages** (2026-11-29). The header fits on one line with a single light and dark button, the "student project" badge and the old test-account hint are gone, and a separate interactive demo page was built and then removed again, so the landing page leads straight to Get Started and Sign In.
+- **Web build fix** (2026-11-29). Vercel could not find the shared `packages/core` code during one build. The build was changed, and every deployment since has succeeded.
+- **Redesigned interface** (2026-11-28 and 29).
+  - A new colour system in violet, ocean blue and teal, with every text colour checked for contrast by a test.
+  - A rebuilt landing page with original animated SVG scenes (a ship following a route, a document being scanned, the architecture flow).
+  - The sidebar in five groups and a short fade between pages.
+  - Dashboard cards for the latest maritime reports and the Brent price.
+  - The Intelligence tab on each shipment and a route strip on its overview.
+  - A status filter and paging on the shipments list, and findings that appear one after another.
+  - A reading indicator that shows only while the server reports a document as processing.
+- **Automatic refresh** (2026-11-28). The API refreshes news and the oil price by itself when it starts and every 5 minutes. World Monitor reloads every 5 minutes and Energy Watch every 10 minutes while open. The daily GitHub job keeps the saved news snapshot current: it has committed new snapshots on 2026-11-29, 11-30 and 12-02.
+- **Keep-alive** (2026-11-28). An UptimeRobot monitor calls `/api/health` every 5 minutes so the free API stays awake.
+- **Maritime intelligence and Copilot** (2026-11-28). World Monitor, Energy Watch, Shipment Exposure and the Chimera Copilot, with new code in TypeScript and a typecheck step in CI.
 
 ## License
 

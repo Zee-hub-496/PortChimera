@@ -6,3 +6,6 @@ package-lock.json
 
 fixtures/documents/
 apps/web/src/assets/world-110m.json
+
+# Written by the daily news-snapshot job (scripts/snapshot-news.mjs); its JSON layout is not Prettier's.
+apps/api/data/news-snapshot.json
