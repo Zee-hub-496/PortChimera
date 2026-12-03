@@ -1,8 +1,8 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-02T00:06:04.035Z",
- "queriesOk": 1,
+ "fetchedAt": "2026-12-03T05:24:19.951Z",
+ "queriesOk": 3,
  "events": [
   {
    "id": "d6f8d2b2",
@@ -10,7 +10,7 @@
    "source": "energylivenews.com",
    "url": "https://www.energylivenews.com/2026/12/01/eus-bill-for-russian-lng-to-reach-more-than-8-billion-for-2026/",
    "publishedAt": "2026-12-01T11:30:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
+   "retrievedAt": "2026-12-03T05:24:19.951Z",
    "region": null,
    "regionIds": [],
    "category": "ENERGY_SUPPLY",
@@ -28,7 +28,7 @@
    "source": "dailynews.com",
    "url": "https://www.dailynews.com/2026/11/30/opec-members-meeting-2027/",
    "publishedAt": "2026-11-30T21:45:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
+   "retrievedAt": "2026-12-03T05:24:19.951Z",
    "region": null,
    "regionIds": [],
    "category": "ENERGY_SUPPLY",
@@ -41,12 +41,37 @@
    "closureLanguage": false
   },
   {
+   "id": "1195cb71",
+   "headline": "Oil rebounds as Hormuz tensions persist , OPEC+ faces policy rift",
+   "source": "news.az",
+   "url": "https://news.az/news/oil-rebounds-as-hormuz-tensions-persist-opec-faces-policy-rift",
+   "publishedAt": "2026-11-30T06:45:00Z",
+   "retrievedAt": "2026-12-03T05:24:19.951Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "ENERGY_SUPPLY",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "MEDIUM",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
    "id": "886880e5",
    "headline": "Opec+ Oil Producers Warn Of Threats To Global Energy Flows",
    "source": "businessworld.in",
    "url": "https://www.businessworld.in/article/opec-oil-producers-warn-of-threats-to-global-energy-flows-635761",
    "publishedAt": "2026-11-30T05:45:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
+   "retrievedAt": "2026-12-03T05:24:19.951Z",
    "region": null,
    "regionIds": [],
    "category": "ENERGY_SUPPLY",
@@ -64,7 +89,7 @@
    "source": "asiaone.com",
    "url": "https://www.asiaone.com:443/world/major-opec-members-end-meeting-without-disclosing-2027-production-targets",
    "publishedAt": "2026-11-30T05:45:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
+   "retrievedAt": "2026-12-03T05:24:19.951Z",
    "region": null,
    "regionIds": [],
    "category": "ENERGY_SUPPLY",
@@ -77,73 +102,17 @@
    "closureLanguage": false
   },
   {
-   "id": "f22abec2",
-   "headline": "Somali Pirates Abort Piracy Attempt off Yemen Southern Coast",
-   "source": "maritime-executive.com",
-   "url": "https://maritime-executive.com/article/somali-pirates-abort-piracy-attempt-off-yemen-s-southern-coast",
-   "publishedAt": "2026-11-29T20:30:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
+   "id": "740cddf1",
+   "headline": "Yemen Houthis say they attacked Saudi Arabia Jeddah port",
+   "source": "asiaone.com",
+   "url": "https://www.asiaone.com:443/asia/yemens-houthis-say-they-attacked-saudi-arabias-jeddah-port",
+   "publishedAt": "2026-11-30T05:45:00Z",
+   "retrievedAt": "2026-12-03T05:24:19.951Z",
    "region": "Gulf of Aden and Somali coast",
    "regionIds": [
     "gulf-of-aden"
    ],
-   "category": "PIRACY",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "MEDIUM",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "48fe9e57",
-   "headline": "Major OPEC+ members end meeting without disclosing 2027 production targets – Winnipeg Free Press",
-   "source": "winnipegfreepress.com",
-   "url": "https://www.winnipegfreepress.com/business/2026/11/29/major-opec-members-end-meeting-without-disclosing-2027-production-targets",
-   "publishedAt": "2026-11-29T20:30:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
-   "region": null,
-   "regionIds": [],
-   "category": "ENERGY_SUPPLY",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "1e579e37",
-   "headline": "Sinking a Warship in a Neutral Port : Ukraine Benghazi Strike",
-   "source": "justsecurity.org",
-   "url": "https://www.justsecurity.org/166124/russia-warship-libya-neutral-port-ukraine/",
-   "publishedAt": "2026-11-29T19:30:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
-   "region": null,
-   "regionIds": [],
    "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "af181e1c",
-   "headline": "Somali Pirates Release UAE - Owned Cargo Ship in Gulf of Aden , Crew Safe",
-   "source": "garoweonline.com",
-   "url": "https://www.garoweonline.com/en/news/somalia/somali-pirates-release-uae-owned-cargo-ship-in-gulf-of-aden-crew-safe",
-   "publishedAt": "2026-11-29T09:15:00Z",
-   "retrievedAt": "2026-12-02T00:06:04.035Z",
-   "region": "Gulf of Aden and Somali coast",
-   "regionIds": [
-    "gulf-of-aden"
-   ],
-   "category": "PIRACY",
    "summary": "",
    "sourceClass": "MEDIA_REPORT",
    "relevance": "MEDIUM",
