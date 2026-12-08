@@ -1,7 +1,7 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-07T17:22:30.167Z",
+ "fetchedAt": "2026-12-08T16:58:13.440Z",
  "queriesOk": 2,
  "events": [
   {
@@ -10,10 +10,28 @@
    "source": "theyeshivaworld.com",
    "url": "https://www.theyeshivaworld.com/news/israel-news/2632604/iran-standoff-foreign-minister-admits-u-s-sanctions-are-hurting-tehran-warns-renewed-war-could-erupt-at-any-moment.html",
    "publishedAt": "2026-12-05T21:30:00Z",
-   "retrievedAt": "2026-12-07T17:22:30.167Z",
+   "retrievedAt": "2026-12-08T16:58:13.440Z",
    "region": null,
    "regionIds": [],
    "category": "SANCTIONS",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "LOW",
+   "location": null,
+   "chokepointIds": [],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "d5bcd181",
+   "headline": "Tanker attacked off UAE Fujairah coast , united kingdom maritime agency says",
+   "source": "aa.com.tr",
+   "url": "https://aa.com.tr/en/middle-east/tanker-attacked-off-uae-s-fujairah-coast-uk-maritime-agency-says/4148929",
+   "publishedAt": "2026-12-05T21:15:00Z",
+   "retrievedAt": "2026-12-08T16:58:13.440Z",
+   "region": null,
+   "regionIds": [],
+   "category": "SECURITY_INCIDENT",
    "summary": "",
    "sourceClass": "MEDIA_REPORT",
    "relevance": "LOW",
