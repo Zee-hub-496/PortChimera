@@ -1,8 +1,8 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-16T01:25:42.518Z",
- "queriesOk": 3,
+ "fetchedAt": "2026-12-16T16:11:43.418Z",
+ "queriesOk": 1,
  "events": [
   {
    "id": "308ef1a7",
@@ -10,7 +10,7 @@
    "source": "scroll.in",
    "url": "https://scroll.in/latest/1097745/two-indians-missing-three-injured-after-attack-on-ship-off-oman-coast",
    "publishedAt": "2026-12-14T17:45:00Z",
-   "retrievedAt": "2026-12-16T01:25:42.518Z",
+   "retrievedAt": "2026-12-16T16:11:43.418Z",
    "region": null,
    "regionIds": [],
    "category": "SECURITY_INCIDENT",
