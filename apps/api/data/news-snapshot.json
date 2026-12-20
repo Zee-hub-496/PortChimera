@@ -1,16 +1,16 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-17T11:49:53.999Z",
+ "fetchedAt": "2026-12-20T10:58:44.801Z",
  "queriesOk": 2,
  "events": [
   {
-   "id": "308ef1a7",
-   "headline": "Two Indians missing , three injured after attack on ship off Oman coast",
-   "source": "scroll.in",
-   "url": "https://scroll.in/latest/1097745/two-indians-missing-three-injured-after-attack-on-ship-off-oman-coast",
-   "publishedAt": "2026-12-14T17:45:00Z",
-   "retrievedAt": "2026-12-17T11:49:53.999Z",
+   "id": "6e4f6656",
+   "headline": "This Saturday on Newsfile : Anti - LGBTQ+ Bill , Jema tanker explosion and MTN outage – Ghanamma . com",
+   "source": "ghanamma.com",
+   "url": "https://www.ghanamma.com/2026/12/19/this-saturday-on-newsfile-anti-lgbtq-bill-jema-tanker-explosion-and-mtn-outage-15/",
+   "publishedAt": "2026-12-19T01:00:00Z",
+   "retrievedAt": "2026-12-20T10:58:44.801Z",
    "region": null,
    "regionIds": [],
    "category": "SECURITY_INCIDENT",
