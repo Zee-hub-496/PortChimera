@@ -1,8 +1,8 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-23T12:33:04.073Z",
- "queriesOk": 2,
+ "fetchedAt": "2026-12-24T12:41:12.168Z",
+ "queriesOk": 1,
  "events": [
   {
    "id": "0851016d",
@@ -10,50 +10,10 @@
    "source": "maritime-executive.com",
    "url": "https://maritime-executive.com/article/houthi-strike-kills-one-worker-at-saudi-port-of-jazan",
    "publishedAt": "2026-12-21T23:30:00Z",
-   "retrievedAt": "2026-12-23T12:33:04.073Z",
+   "retrievedAt": "2026-12-24T12:41:12.168Z",
    "region": "Red Sea",
    "regionIds": [
     "red-sea"
-   ],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "MEDIUM",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "9ee613ee",
-   "headline": "21 Indian seafarers safe after Iraq drone attack ; 19 safe after Red Sea tanker hit : Sonowal",
-   "source": "arabherald.com",
-   "url": "http://www.arabherald.com/news/279515808/21-indian-seafarers-safe-after-iraq-drone-attack-19-safe-after-red-sea-tanker-hit-sonowal",
-   "publishedAt": "2026-12-21T06:15:00Z",
-   "retrievedAt": "2026-12-23T12:33:04.073Z",
-   "region": "Red Sea",
-   "regionIds": [
-    "red-sea"
-   ],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "MEDIUM",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "709827e2",
-   "headline": "No Pinoy seafarer on ship attacked in Arabian Gulf",
-   "source": "philstar.com",
-   "url": "https://www.philstar.com/nation/2026/12/21/2578109/no-pinoy-seafarer-ship-attacked-arabian-gulf",
-   "publishedAt": "2026-12-20T17:45:00Z",
-   "retrievedAt": "2026-12-23T12:33:04.073Z",
-   "region": "Persian Gulf",
-   "regionIds": [
-    "persian-gulf"
    ],
    "category": "SECURITY_INCIDENT",
    "summary": "",
