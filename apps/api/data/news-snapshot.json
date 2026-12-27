@@ -1,36 +1,16 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-25T12:27:46.386Z",
- "queriesOk": 3,
+ "fetchedAt": "2026-12-27T11:56:37.352Z",
+ "queriesOk": 1,
  "events": [
-  {
-   "id": "7f56b689",
-   "headline": "2 Indian seafarers missing , 3 injured after tanker hit by projectile in Gulf of Oman",
-   "source": "en.people.cn",
-   "url": "http://en.people.cn/n3/2026/1225/c90000-20533199.html",
-   "publishedAt": "2026-12-25T12:00:00Z",
-   "retrievedAt": "2026-12-25T12:27:46.386Z",
-   "region": "Persian Gulf",
-   "regionIds": [
-    "persian-gulf"
-   ],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "MEDIUM",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
   {
    "id": "8d330104",
    "headline": "Woodside Ships First LNG From $12 . 5B Project",
    "source": "rigzone.com",
    "url": "https://www.rigzone.com/news/wire/woodside_ships_first_lng_from_125b_project-25-dec-2026-185387-article/",
    "publishedAt": "2026-12-25T12:00:00Z",
-   "retrievedAt": "2026-12-25T12:27:46.386Z",
+   "retrievedAt": "2026-12-27T11:56:37.352Z",
    "region": null,
    "regionIds": [],
    "category": "ENERGY_SUPPLY",
