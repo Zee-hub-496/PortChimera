@@ -1,19 +1,62 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-27T11:56:37.352Z",
- "queriesOk": 1,
+ "fetchedAt": "2026-12-28T14:40:37.336Z",
+ "queriesOk": 3,
  "events": [
   {
-   "id": "8d330104",
-   "headline": "Woodside Ships First LNG From $12 . 5B Project",
-   "source": "rigzone.com",
-   "url": "https://www.rigzone.com/news/wire/woodside_ships_first_lng_from_125b_project-25-dec-2026-185387-article/",
-   "publishedAt": "2026-12-25T12:00:00Z",
-   "retrievedAt": "2026-12-27T11:56:37.352Z",
+   "id": "6b3a90a4",
+   "headline": "Tanker hit by projectile in Strait of Hormuz , UKMTO reports crew safe",
+   "source": "cambodiantimes.com",
+   "url": "http://www.cambodiantimes.com/news/279529383/tanker-hit-by-projectile-in-strait-of-hormuz-ukmto-reports-crew-safe",
+   "publishedAt": "2026-12-28T14:15:00Z",
+   "retrievedAt": "2026-12-28T14:40:37.336Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "ed2f33f7",
+   "headline": "TIMELINE - Sanctions to strikes : How Trump escalated US pressure on Cuba",
+   "source": "aa.com.tr",
+   "url": "https://aa.com.tr/en/americas/timeline-sanctions-to-strikes-how-trump-escalated-us-pressure-on-cuba/4173497",
+   "publishedAt": "2026-12-28T13:30:00Z",
+   "retrievedAt": "2026-12-28T14:40:37.336Z",
    "region": null,
    "regionIds": [],
-   "category": "ENERGY_SUPPLY",
+   "category": "SANCTIONS",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "LOW",
+   "location": null,
+   "chokepointIds": [],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "3ccc4f6d",
+   "headline": "U . S . strikes Cuba , destroys drone , missile program , Naval shipyard",
+   "source": "afghanistannews.net",
+   "url": "http://www.afghanistannews.net/news/279529240/u-s-strikes-cuba-destroys-drone-missile-program-naval-shipyard",
+   "publishedAt": "2026-12-28T13:30:00Z",
+   "retrievedAt": "2026-12-28T14:40:37.336Z",
+   "region": null,
+   "regionIds": [],
+   "category": "SECURITY_INCIDENT",
    "summary": "",
    "sourceClass": "MEDIA_REPORT",
    "relevance": "LOW",
