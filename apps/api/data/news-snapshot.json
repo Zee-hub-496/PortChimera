@@ -1,16 +1,66 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2026-12-30T12:59:43.383Z",
- "queriesOk": 1,
+ "fetchedAt": "2027-01-01T13:51:11.295Z",
+ "queriesOk": 3,
  "events": [
   {
-   "id": "8d2f2c69",
-   "headline": "A vessel is ablaze after a projectile strike off the UAE coast and other Mideast news",
-   "source": "wfmz.com",
-   "url": "https://www.wfmz.com/business/a-vessel-is-ablaze-after-a-projectile-strike-off-the-uae-coast-and-other-mideast-news/article_a00c99ca-2e2e-58a9-ba63-a9bbc13314b9.html",
-   "publishedAt": "2026-12-30T12:00:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
+   "id": "b0874a1d",
+   "headline": "Two Indian seafarers reported missing after Liberian - flagged tanker attacked near Strait of Hormuz",
+   "source": "qatar-tribune.com",
+   "url": "https://www.qatar-tribune.com/article/272417/latest-news/two-indian-seafarers-reported-missing-after-liberian-flagged-tanker-attacked-near-strait-of-hormuz",
+   "publishedAt": "2027-01-01T13:00:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "eb953bc0",
+   "headline": "Matter of deep concern : India condemns attack on oil tanker near Strait of Hormuz",
+   "source": "moneycontrol.com",
+   "url": "https://www.moneycontrol.com/news/india/matter-of-deep-concern-mea-condemns-attack-on-oil-tanker-near-strait-of-hormuz-14115059.html",
+   "publishedAt": "2027-01-01T12:00:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "c11c8fb5",
+   "headline": "In touch with authorities for safety of Indian seafarers aboard attacked oil tanker : Indian mission in Dubai",
+   "source": "prokerala.com",
+   "url": "https://www.prokerala.com/news/articles/a1856157.html",
+   "publishedAt": "2027-01-01T11:30:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
    "region": null,
    "regionIds": [],
    "category": "SECURITY_INCIDENT",
@@ -23,102 +73,12 @@
    "closureLanguage": false
   },
   {
-   "id": "06641e6e",
-   "headline": "A vessel is ablaze after a projectile strike off the UAE coast and other Mideast news – Winnipeg Free Press",
-   "source": "winnipegfreepress.com",
-   "url": "https://www.winnipegfreepress.com/business/2026/12/30/a-vessel-is-ablaze-after-a-projectile-strike-off-the-uae-coast-and-other-mideast-news",
-   "publishedAt": "2026-12-30T11:00:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
-   "region": null,
-   "regionIds": [],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "671b6945",
-   "headline": "LNG Tankers Change Course After Trump Strikes on Cuba",
-   "source": "oilprice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/LNG-Tankers-Change-Course-After-Trumps-Strikes-on-Cuba.html",
-   "publishedAt": "2026-12-30T10:15:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
-   "region": null,
-   "regionIds": [],
-   "category": "ENERGY_SUPPLY",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "2c4c1d09",
-   "headline": "Tanker Hit by Unidentified Projectile at Saudi Jazan Refinery",
-   "source": "deccanchronicle.com",
-   "url": "https://www.deccanchronicle.com/world/tanker-hit-by-unidentified-projectile-at-saudi-arabias-jazan-refinery-2018621",
-   "publishedAt": "2026-12-30T10:15:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
-   "region": null,
-   "regionIds": [],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "626fdfcd",
-   "headline": "UKMTO says projectile hit tanker near Saudi Aramco Jazan refinery",
-   "source": "sana.sy",
-   "url": "https://sana.sy/en/international/2372544/",
-   "publishedAt": "2026-12-30T09:45:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
-   "region": null,
-   "regionIds": [],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "33f55b19",
-   "headline": "Tanker at Saudi refinery hit by projectile : maritime agency",
-   "source": "arynews.tv",
-   "url": "https://arynews.tv/tanker-at-saudi-refinery-hit-projectile-maritime-agency",
-   "publishedAt": "2026-12-30T08:15:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
-   "region": null,
-   "regionIds": [],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "LOW",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "1cc3bb47",
-   "headline": "Cuba drone strike : US fears Houthi - style shipping threat , expert says",
-   "source": "foxbusiness.com",
-   "url": "https://www.foxbusiness.com/economy/vital-energy-corridor-runs-just-off-cubas-coast-heres-whats-riding-it",
-   "publishedAt": "2026-12-29T22:15:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
+   "id": "ce7a2979",
+   "headline": "KSA : Coalition forces announce detection , removal of 26 Houthi naval mines in southern Red Sea",
+   "source": "gdnonline.com",
+   "url": "https://www.gdnonline.com:443/Details/1417401/Coalition-forces-announce-detection,-removal-of-26-Houthi-naval-mines-in-southern-Red-Sea",
+   "publishedAt": "2027-01-01T09:45:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
    "region": "Red Sea",
    "regionIds": [
     "red-sea"
@@ -133,20 +93,213 @@
    "closureLanguage": false
   },
   {
-   "id": "4a288a14",
-   "headline": "Qatar LNG Fleet Comes Under Mounting Attack as Hormuz Shipping Crisis Deepens",
-   "source": "gcaptain.com",
-   "url": "https://gcaptain.com/qatars-lng-fleet-comes-under-mounting-attack-as-hormuz-shipping-crisis-deepens/",
-   "publishedAt": "2026-12-29T17:45:00Z",
-   "retrievedAt": "2026-12-30T12:59:43.383Z",
+   "id": "aeaf989f",
+   "headline": "2 Indian seafarers missing after Liberia - flagged tanker attacked near Strait of Hormuz",
+   "source": "tribune.com.pk",
+   "url": "https://tribune.com.pk/story/2648403/2-indian-seafarers-missing-after-liberia-flagged-tanker-attacked-near-strait-of-hormuz",
+   "publishedAt": "2027-01-01T09:15:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
    ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "51745784",
+   "headline": "2 Indian seafarers among 3 missing after tanker hit by projectile in Strait of Hormuz",
+   "source": "bignewsnetwork.com",
+   "url": "http://www.bignewsnetwork.com/news/279537019/2-indian-seafarers-among-3-missing-after-tanker-hit-by-projectile-in-strait-of-hormuz",
+   "publishedAt": "2027-01-01T08:30:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "51c8147c",
+   "headline": "Two Indians missing after attack on oil tanker with 13 nationals in Hormuz",
+   "source": "rediff.com",
+   "url": "https://www.rediff.com/news/report/two-indians-missing-after-attack-on-oil-tanker-with-13-nationals-in-hormuz/20270101.htm",
+   "publishedAt": "2027-01-01T05:30:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "ee34bddc",
+   "headline": "Two Indian seafarers missing after Liberia - flagged oil tanker attacked in Hormuz Strait",
+   "source": "orissapost.com",
+   "url": "https://www.orissapost.com/two-indian-seafarers-missing-after-liberia-flagged-oil-tanker-attacked-in-hormuz-strait/",
+   "publishedAt": "2027-01-01T04:00:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "82960b6d",
+   "headline": "2 Indian seafarers missing after oil tanker attacked in Strait of Hormuz",
+   "source": "tribuneindia.com",
+   "url": "https://www.tribuneindia.com/news/india/2-indian-seafarers-missing-after-oil-tanker-attacked-in-strait-of-hormuz/",
+   "publishedAt": "2027-01-01T03:45:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "69d14646",
+   "headline": "Two Indian seafarers missing after oil tanker attacked in Strait of Hormuz",
+   "source": "moneycontrol.com",
+   "url": "https://www.moneycontrol.com/world/two-indian-seafarers-missing-after-oil-tanker-attacked-in-strait-of-hormuz-article-14114784.html",
+   "publishedAt": "2027-01-01T03:00:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "f5158e8f",
+   "headline": "Two Indian seafarers missing after Liberia - flagged oil tanker attacked near Strait of Hormuz : Shipping Minister Sonowal",
+   "source": "middleeaststar.com",
+   "url": "http://www.middleeaststar.com/news/279536184/two-indian-seafarers-missing-after-liberia-flagged-oil-tanker-attacked-near-strait-of-hormuz-shipping-minister-sonowal",
+   "publishedAt": "2027-01-01T01:00:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
+   "location": {
+    "lat": 26.5,
+    "lon": 56.5
+   },
+   "chokepointIds": [
+    "hormuz"
+   ],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "22693f6e",
+   "headline": "Arctic LNG Tanker Heads to Africa for Unprecedented Cargo Transfer Hours Before EU Ban",
+   "source": "gcaptain.com",
+   "url": "https://gcaptain.com/arctic-lng-tanker-heads-to-africa-for-unprecedented-cargo-transfer-hours-before-eu-ban/",
+   "publishedAt": "2026-12-31T18:15:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": null,
+   "regionIds": [],
    "category": "ENERGY_SUPPLY",
    "summary": "",
    "sourceClass": "MEDIA_REPORT",
-   "relevance": "MEDIUM",
+   "relevance": "LOW",
+   "location": null,
+   "chokepointIds": [],
+   "portCodes": [],
+   "closureLanguage": false
+  },
+  {
+   "id": "b234f07c",
+   "headline": "At least 22 ships attacked in Strait of Hormuz in December",
+   "source": "sana.sy",
+   "url": "https://sana.sy/en/middle-east/2372834/",
+   "publishedAt": "2026-12-31T15:15:00Z",
+   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "region": "Persian Gulf",
+   "regionIds": [
+    "persian-gulf"
+   ],
+   "category": "SECURITY_INCIDENT",
+   "summary": "",
+   "sourceClass": "MEDIA_REPORT",
+   "relevance": "HIGH",
    "location": {
     "lat": 26.5,
     "lon": 56.5
