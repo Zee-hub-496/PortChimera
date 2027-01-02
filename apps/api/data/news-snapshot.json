@@ -1,8 +1,8 @@
 {
  "kind": "portchimera-news-snapshot",
  "version": 1,
- "fetchedAt": "2027-01-01T13:51:11.295Z",
- "queriesOk": 3,
+ "fetchedAt": "2027-01-02T12:29:06.869Z",
+ "queriesOk": 1,
  "events": [
   {
    "id": "b0874a1d",
@@ -10,7 +10,7 @@
    "source": "qatar-tribune.com",
    "url": "https://www.qatar-tribune.com/article/272417/latest-news/two-indian-seafarers-reported-missing-after-liberian-flagged-tanker-attacked-near-strait-of-hormuz",
    "publishedAt": "2027-01-01T13:00:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -35,7 +35,7 @@
    "source": "moneycontrol.com",
    "url": "https://www.moneycontrol.com/news/india/matter-of-deep-concern-mea-condemns-attack-on-oil-tanker-near-strait-of-hormuz-14115059.html",
    "publishedAt": "2027-01-01T12:00:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -60,7 +60,7 @@
    "source": "prokerala.com",
    "url": "https://www.prokerala.com/news/articles/a1856157.html",
    "publishedAt": "2027-01-01T11:30:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": null,
    "regionIds": [],
    "category": "SECURITY_INCIDENT",
@@ -73,32 +73,12 @@
    "closureLanguage": false
   },
   {
-   "id": "ce7a2979",
-   "headline": "KSA : Coalition forces announce detection , removal of 26 Houthi naval mines in southern Red Sea",
-   "source": "gdnonline.com",
-   "url": "https://www.gdnonline.com:443/Details/1417401/Coalition-forces-announce-detection,-removal-of-26-Houthi-naval-mines-in-southern-Red-Sea",
-   "publishedAt": "2027-01-01T09:45:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
-   "region": "Red Sea",
-   "regionIds": [
-    "red-sea"
-   ],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "MEDIUM",
-   "location": null,
-   "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
    "id": "aeaf989f",
    "headline": "2 Indian seafarers missing after Liberia - flagged tanker attacked near Strait of Hormuz",
    "source": "tribune.com.pk",
    "url": "https://tribune.com.pk/story/2648403/2-indian-seafarers-missing-after-liberia-flagged-tanker-attacked-near-strait-of-hormuz",
    "publishedAt": "2027-01-01T09:15:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -123,7 +103,7 @@
    "source": "bignewsnetwork.com",
    "url": "http://www.bignewsnetwork.com/news/279537019/2-indian-seafarers-among-3-missing-after-tanker-hit-by-projectile-in-strait-of-hormuz",
    "publishedAt": "2027-01-01T08:30:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -148,7 +128,7 @@
    "source": "rediff.com",
    "url": "https://www.rediff.com/news/report/two-indians-missing-after-attack-on-oil-tanker-with-13-nationals-in-hormuz/20270101.htm",
    "publishedAt": "2027-01-01T05:30:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -173,7 +153,7 @@
    "source": "orissapost.com",
    "url": "https://www.orissapost.com/two-indian-seafarers-missing-after-liberia-flagged-oil-tanker-attacked-in-hormuz-strait/",
    "publishedAt": "2027-01-01T04:00:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -198,7 +178,7 @@
    "source": "tribuneindia.com",
    "url": "https://www.tribuneindia.com/news/india/2-indian-seafarers-missing-after-oil-tanker-attacked-in-strait-of-hormuz/",
    "publishedAt": "2027-01-01T03:45:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -223,7 +203,7 @@
    "source": "moneycontrol.com",
    "url": "https://www.moneycontrol.com/world/two-indian-seafarers-missing-after-oil-tanker-attacked-in-strait-of-hormuz-article-14114784.html",
    "publishedAt": "2027-01-01T03:00:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -248,7 +228,7 @@
    "source": "middleeaststar.com",
    "url": "http://www.middleeaststar.com/news/279536184/two-indian-seafarers-missing-after-liberia-flagged-oil-tanker-attacked-near-strait-of-hormuz-shipping-minister-sonowal",
    "publishedAt": "2027-01-01T01:00:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": "Persian Gulf",
    "regionIds": [
     "persian-gulf"
@@ -273,7 +253,7 @@
    "source": "gcaptain.com",
    "url": "https://gcaptain.com/arctic-lng-tanker-heads-to-africa-for-unprecedented-cargo-transfer-hours-before-eu-ban/",
    "publishedAt": "2026-12-31T18:15:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
+   "retrievedAt": "2027-01-02T12:29:06.869Z",
    "region": null,
    "regionIds": [],
    "category": "ENERGY_SUPPLY",
@@ -282,31 +262,6 @@
    "relevance": "LOW",
    "location": null,
    "chokepointIds": [],
-   "portCodes": [],
-   "closureLanguage": false
-  },
-  {
-   "id": "b234f07c",
-   "headline": "At least 22 ships attacked in Strait of Hormuz in December",
-   "source": "sana.sy",
-   "url": "https://sana.sy/en/middle-east/2372834/",
-   "publishedAt": "2026-12-31T15:15:00Z",
-   "retrievedAt": "2027-01-01T13:51:11.295Z",
-   "region": "Persian Gulf",
-   "regionIds": [
-    "persian-gulf"
-   ],
-   "category": "SECURITY_INCIDENT",
-   "summary": "",
-   "sourceClass": "MEDIA_REPORT",
-   "relevance": "HIGH",
-   "location": {
-    "lat": 26.5,
-    "lon": 56.5
-   },
-   "chokepointIds": [
-    "hormuz"
-   ],
    "portCodes": [],
    "closureLanguage": false
   }
